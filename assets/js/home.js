@@ -10,6 +10,7 @@
   if (typeof Vue === 'undefined') return;
 
   const { createApp, ref, onMounted, nextTick, onUnmounted } = Vue;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   createApp({
     setup() {
@@ -50,7 +51,7 @@
         // Hero 逐行动画
         nextTick(() => {
           const heroLines = document.querySelectorAll('.hero-line');
-          if (heroLines.length > 0) {
+          if (heroLines.length > 0 && !prefersReducedMotion && typeof gsap !== 'undefined') {
             gsap.fromTo(heroLines,
               { y: 50, opacity: 0 },
               {
@@ -59,6 +60,11 @@
                 delay: 0.3, ease: 'power3.out',
               }
             );
+          } else {
+            heroLines.forEach(line => {
+              line.classList.remove('opacity-0');
+              line.style.opacity = '1';
+            });
           }
         });
 
@@ -79,7 +85,14 @@
    2. GSAP ScrollTrigger 滚动入场动画
    ================================================================ */
 function setupScrollReveal() {
-  if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion || typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+    document.querySelectorAll('.scroll-reveal').forEach(el => {
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+    });
+    return;
+  }
   gsap.registerPlugin(ScrollTrigger);
 
   // 通用卡片交错滑入

@@ -174,7 +174,14 @@
    2. GSAP ScrollTrigger 滚动动画
    ================================================================ */
 function setupScrollReveal() {
-  if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion || typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
+    document.querySelectorAll('.scroll-reveal').forEach(el => {
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+    });
+    return;
+  }
   gsap.registerPlugin(ScrollTrigger);
 
   const revealEls = document.querySelectorAll('.scroll-reveal');

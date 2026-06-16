@@ -3,11 +3,13 @@
  * 背景流光、导航栏、页面转场、回到顶部、滚动进度条
  */
 
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /* ================================================================
    1. 背景 Blob 呼吸动画
    ================================================================ */
 (function animateBlobs() {
-  if (typeof gsap === 'undefined') return;
+  if (prefersReducedMotion || typeof gsap === 'undefined') return;
 
   gsap.to('#blob1', {
     x: '10%', y: '8%', scale: 1.1,
@@ -38,7 +40,11 @@
   const nav = document.getElementById('navbar');
   if (!nav) return;
 
-  window.addEventListener('scroll', () => {
+  nav.dataset.initialBg = nav.style.background || 'transparent';
+  nav.dataset.initialBlur = nav.style.backdropFilter || 'none';
+  nav.dataset.initialBorder = nav.style.borderBottomColor || 'transparent';
+
+  window.addEventListener('site:scroll:update', () => {
     if (window.scrollY > 30) {
       nav.style.background = 'rgba(250,250,250,0.78)';
       nav.style.backdropFilter = 'blur(18px)';
@@ -46,14 +52,11 @@
       nav.style.borderBottomColor = 'rgba(0,0,0,0.06)';
     } else {
       nav.style.background = nav.dataset.initialBg || 'transparent';
-      nav.style.backdropFilter = 'none';
-      nav.style.WebkitBackdropFilter = 'none';
-      nav.style.borderBottomColor = 'transparent';
+      nav.style.backdropFilter = nav.dataset.initialBlur || 'none';
+      nav.style.WebkitBackdropFilter = nav.dataset.initialBlur || 'none';
+      nav.style.borderBottomColor = nav.dataset.initialBorder || 'transparent';
     }
-  }, { passive: true });
-
-  // 保存初始状态（blog 页默认毛玻璃）
-  nav.dataset.initialBg = nav.style.background || 'transparent';
+  });
 })();
 
 /* ================================================================
@@ -63,16 +66,22 @@
   const overlay = document.getElementById('page-overlay');
   if (!overlay) return;
 
+  const canAnimate = !prefersReducedMotion && typeof gsap !== 'undefined';
+
   // 入场：从其他页面跳转过来
   if (sessionStorage.getItem('pageTransition') === 'in') {
     overlay.style.transform = 'translateY(0%)';
-    gsap.to(overlay, {
-      y: '-100%',
-      duration: 0.55,
-      delay: 0.08,
-      ease: 'power3.inOut',
-      onComplete: () => { overlay.style.transform = 'translateY(-100%)'; }
-    });
+    if (canAnimate) {
+      gsap.to(overlay, {
+        y: '-100%',
+        duration: 0.55,
+        delay: 0.08,
+        ease: 'power3.inOut',
+        onComplete: () => { overlay.style.transform = 'translateY(-100%)'; }
+      });
+    } else {
+      overlay.style.transform = 'translateY(-100%)';
+    }
     sessionStorage.removeItem('pageTransition');
   }
 
@@ -82,6 +91,10 @@
       e.preventDefault();
       const href = link.getAttribute('href');
       if (!href) return;
+      if (!canAnimate) {
+        window.location.href = href;
+        return;
+      }
       gsap.to(overlay, {
         y: '0%',
         duration: 0.5,
@@ -118,7 +131,7 @@
   document.body.appendChild(btn);
 
   // 显示/隐藏
-  window.addEventListener('scroll', () => {
+  window.addEventListener('site:scroll:update', () => {
     if (window.scrollY > 500) {
       btn.style.opacity = '1';
       btn.style.visibility = 'visible';
@@ -132,7 +145,7 @@
 
   // 点击滚动到顶部
   btn.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   });
 
   // Hover 效果
@@ -162,7 +175,7 @@
   `;
   document.body.appendChild(bar);
 
-  window.addEventListener('scroll', () => {
+  window.addEventListener('site:scroll:update', () => {
     const scrollTop = window.scrollY;
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
     const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
@@ -171,7 +184,28 @@
 })();
 
 /* ================================================================
-   6. 平滑滚动 (降级处理已由 CSS scroll-behavior 覆盖)
+   6. 统一滚动调度
+   ================================================================ */
+(function scrollScheduler() {
+  let ticking = false;
+  const updateEvent = new Event('site:scroll:update');
+
+  function requestUpdate() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      window.dispatchEvent(updateEvent);
+      ticking = false;
+    });
+  }
+
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', requestUpdate, { passive: true });
+  requestUpdate();
+})();
+
+/* ================================================================
+   7. 平滑滚动 (降级处理已由 CSS scroll-behavior 覆盖)
    ================================================================ */
 (function smoothScrollPolyfill() {
   // 现代浏览器已原生支持 scroll-behavior: smooth
@@ -183,7 +217,7 @@
       const target = document.querySelector(href);
       if (!target) return;
       e.preventDefault();
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
     });
   });
 })();

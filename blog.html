@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>博客 & 摄影 · Shy</title>
   <meta name="description" content="Shy 的博客与摄影墙 — 技术思考、动效美学、光影碎片。">
+  <meta name="author" content="Shy">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#f4f7fb">
+  <meta name="color-scheme" content="light">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="博客 & 摄影 · Shy">
+  <meta property="og:description" content="技术思考、动效美学、光影碎片。">
+  <meta name="twitter:card" content="summary">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -95,6 +103,11 @@
     .card-icon { transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1); }
     .bento { border-radius: 1.5rem; }
     .section-gap { margin-bottom: 6rem; }
+    .nav-links {
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
 
     /* ========== 博客卡片左边框 ========== */
     .blog-item {
@@ -153,6 +166,32 @@
     .prose code { background: #f4f7fb; color: #4a77b1; padding: 0.15rem 0.4rem; border-radius: 0.3rem; font-size: 0.85em; font-weight: 400; }
     .prose ul { list-style: disc; padding-left: 1.25rem; margin-bottom: 0.9rem; }
     .prose ul li { margin-bottom: 0.35rem; line-height: 1.7; }
+
+    @media (max-width: 768px) {
+      body { background-attachment: scroll; }
+      .bg-blob {
+        width: 320px !important;
+        height: 320px !important;
+        filter: blur(70px);
+        opacity: 0.32;
+      }
+      .section-gap { margin-bottom: 4rem; }
+      .glass-card:hover,
+      .masonry-item:hover { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+      .bg-blob { will-change: auto; }
+    }
   </style>
 </head>
 <body class="relative">
@@ -173,7 +212,7 @@
     <!-- ========== NAV ========== -->
     <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500" style="background: rgba(250,250,250,0.78); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid rgba(0,0,0,0.06);">
       <div class="w-full max-w-[112rem] mx-auto flex items-center justify-between h-16" style="padding-left: clamp(24px, 5vw, 80px); padding-right: clamp(24px, 5vw, 80px);">
-        <div class="flex items-center gap-8 text-sm font-light text-gray-500">
+        <div class="nav-links flex items-center gap-8 text-sm font-light text-gray-500 overflow-x-auto whitespace-nowrap pr-4">
           <a href="index.html" data-transition class="hover:text-gray-900 transition-colors duration-200">首页</a>
           <a href="#blog" class="hover:text-gray-900 transition-colors duration-200">博客</a>
           <a href="#gallery" class="hover:text-gray-900 transition-colors duration-200">摄影</a>
@@ -216,6 +255,11 @@
             :key="idx"
             class="blog-item glass-card bento p-6 md:p-8 scroll-reveal cursor-pointer"
             @click="togglePost(idx)"
+            @keydown.enter.prevent="togglePost(idx)"
+            @keydown.space.prevent="togglePost(idx)"
+            role="button"
+            tabindex="0"
+            :aria-expanded="expandedIndex === idx ? 'true' : 'false'"
           >
             <div class="flex items-center gap-3 text-xs text-gray-400 font-light mb-2">
               <time>{{ post.date }}</time>
@@ -283,6 +327,8 @@
               :src="img.src"
               :alt="img.alt"
               loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
               class="w-full"
             />
           </div>
@@ -347,6 +393,8 @@
               :key="currentLightboxIndex"
               :src="galleryImages[currentLightboxIndex]?.src"
               :alt="galleryImages[currentLightboxIndex]?.alt"
+              decoding="async"
+              referrerpolicy="no-referrer"
               class="relative z-10 max-h-[88vh] max-w-[92vw] object-contain rounded-xl shadow-2xl select-none"
             />
           </Transition>

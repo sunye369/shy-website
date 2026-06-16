@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Shy · 全栈开发者 & 数字创作者</title>
   <meta name="description" content="Shy 的个人品牌网站 — 全栈开发者、数字创作者、生活美学探索者。">
+  <meta name="author" content="Shy">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#f4f7fb">
+  <meta name="color-scheme" content="light">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Shy · 全栈开发者 & 数字创作者">
+  <meta property="og:description" content="全栈开发者、数字创作者、生活美学探索者。">
+  <meta name="twitter:card" content="summary">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -121,6 +129,36 @@
     .card-img { transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1); }
     .bento { border-radius: 1.5rem; }
     .section-gap { margin-bottom: 6rem; }
+    .nav-links {
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+
+    @media (max-width: 768px) {
+      body { background-attachment: scroll; }
+      .bg-blob {
+        width: 320px !important;
+        height: 320px !important;
+        filter: blur(70px);
+        opacity: 0.32;
+      }
+      .section-gap { margin-bottom: 4rem; }
+      .glass-card:hover { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+      .bg-blob { will-change: auto; }
+    }
   </style>
 </head>
 <body class="relative">
@@ -141,7 +179,7 @@
     <!-- ========== NAV ========== -->
     <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500" style="background: transparent; border-bottom: 1px solid transparent;">
       <div class="w-full max-w-[112rem] mx-auto flex items-center justify-between h-16" style="padding-left: clamp(24px, 5vw, 80px); padding-right: clamp(24px, 5vw, 80px);">
-        <div class="flex items-center gap-8 text-sm font-light text-gray-500">
+        <div class="nav-links flex items-center gap-8 text-sm font-light text-gray-500 overflow-x-auto whitespace-nowrap pr-4">
           <a href="#about" class="hover:text-gray-900 transition-colors duration-200">关于</a>
           <a href="#skills" class="hover:text-gray-900 transition-colors duration-200">技能</a>
           <a href="#projects" class="hover:text-gray-900 transition-colors duration-200">作品</a>
