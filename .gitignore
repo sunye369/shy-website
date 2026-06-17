@@ -16,6 +16,9 @@ docs/superpowers/
 .env
 .env.local
 
+# Playwright MCP
+.playwright-mcp/
+
 # Logs
 *.log
 
