@@ -67,7 +67,7 @@ const APPS = {
   notes: { title: '手记', sub: '原型迭代记录', root: () => notesPage() },
   contact: { title: '联系我', sub: '交流与合作方式', root: () => contactPage() },
 };
-const hasContact = Boolean(contact.email || contact.wechat || contact.socials.length);
+const hasContact = Boolean(contact.emails.length || contact.wechat || contact.socials.length);
 const ORDER = Object.keys(APPS).filter((id) => id !== 'contact' || hasContact);
 
 // ---------- 外部主屏（方案 A：默认收起的极简灵动胶囊，把大视野留给 3D 卧室） ----------
@@ -111,33 +111,97 @@ const tick = () => {
 tick();
 setInterval(tick, 15000);
 
-// ---------- 电脑内主桌面（6 个液态玻璃 App 图标） ----------
+// ---------- 电脑内 macOS 极简 Bento 工作台 + 底部悬浮 Dock ----------
+const osStatusEl = $('#os-status');
+if (osStatusEl) osStatusEl.innerHTML = `<i></i>${esc(identity.status)}`;
+
 $('#os-home').innerHTML = `
-  <div class="os-home__inner">
-    <div class="os-banner glass">
-      <div class="os-banner__left">
-        <div class="avatar">${esc(identity.name[0])}</div>
+  <div class="bento">
+    <article class="bento-card bento-card--profile">
+      <div class="bento-profile__head">
+        <div class="avatar avatar--os">${esc(identity.name[0])}</div>
         <div>
-          <b>${esc(identity.name)} 的工作台</b>
-          <small>${esc(identity.role)} · 点击下方程序浏览全部内容</small>
+          <h3>${esc(identity.name)}</h3>
+          <p>${esc(identity.role)}</p>
         </div>
       </div>
-      <span class="live"><i></i>${esc(identity.status)}</span>
+      <h2>${esc(identity.headline)}</h2>
+      <p class="bento-profile__sub">${esc(identity.subheadline)}</p>
+      <div class="bento-metrics">
+        ${identity.metrics.map((m) => `<div><b>${esc(m.value)}</b><span>${esc(m.label)}</span></div>`).join('')}
+      </div>
+      <div class="bento-profile__foot">
+        <button class="bento-cta" type="button" data-open-app="about">关于我 <span>→</span></button>
+        <button class="bento-ghost" type="button" data-open-app="experience">实践记录</button>
+      </div>
+    </article>
+
+    <div class="bento-right">
+      <article class="bento-card bento-card--projects">
+        <div class="bento-head">
+          <span>代表作品集</span>
+          <button type="button" data-open-app="projects">查看全部 ${projects.length} 个主案例 →</button>
+        </div>
+        <div class="bento-proj-list">
+          ${projects
+            .map(
+              (p, i) => `
+              <button class="bento-proj" type="button" data-open-project="${i}">
+                <span class="bento-proj__dot" style="background:${accents[i % 3]}"></span>
+                <span class="bento-proj__info">
+                  <b>${esc(p.title.split('—')[0].trim())}</b>
+                  <small>${esc(p.category)} · ${esc(p.metrics[0]?.value || '')}</small>
+                </span>
+                <span class="bento-proj__arr">›</span>
+              </button>`
+            )
+            .join('')}
+        </div>
+      </article>
+
+      <div class="bento-mini-row">
+        <article class="bento-card bento-card--mini">
+          <div class="bento-head">
+            <span>核心能力</span>
+            <button type="button" data-open-app="capabilities">展开 →</button>
+          </div>
+          <div class="bento-caps">
+            ${capabilities
+              .slice(0, 3)
+              .map((c, i) => `<button type="button" class="bento-cap" data-open-app="capabilities"><i style="background:${capColors[i % 4]}"></i><span>${esc(c.title)}</span></button>`)
+              .join('')}
+          </div>
+        </article>
+
+        <article class="bento-card bento-card--mini">
+          <div class="bento-head">
+            <span>产品手记</span>
+            <button type="button" data-open-app="notes">全部 →</button>
+          </div>
+          <div class="bento-notes">
+            ${articles
+              .map((a, i) => `<button type="button" class="bento-note" data-open-article="${i}"><b>${esc(a.title)}</b><small>${esc(a.tag)} · ${esc(a.readTime)}</small></button>`)
+              .join('')}
+          </div>
+        </article>
+      </div>
     </div>
-    <section class="os-grid">
-      ${ORDER.map(
-        (id) => `
-        <button class="appicon" type="button" data-open-app="${id}">
-          <span class="appicon__img">${icon(id)}</span>
-          <span class="appicon__label">${esc(APPS[id].title)}</span>
-          <span class="appicon__sub">${esc(APPS[id].sub)}</span>
-        </button>`
-      ).join('')}
-    </section>
   </div>`;
 
+const osDockEl = $('#os-dock');
+if (osDockEl) {
+  osDockEl.innerHTML = ORDER.map(
+    (id) => `
+      <button class="os-dock__item" type="button" data-open-app="${id}" aria-label="${esc(APPS[id].title)}">
+        <span class="os-dock__icon">${icon(id)}</span>
+        <span class="os-dock__tip">${esc(APPS[id].title)}</span>
+        <i class="os-dock__dot"></i>
+      </button>`
+  ).join('');
+}
+
 const dockItems = [
-  ...(contact.email ? [{ k: 'mail', label: '邮件', href: `mailto:${contact.email}` }] : []),
+  ...contact.emails.map(({ label, address }) => ({ k: 'mail', label, href: `mailto:${address}` })),
   ...contact.socials.map((s) => ({
     k: s.label.toLowerCase().includes('github') ? 'github' : s.label.includes('即刻') ? 'jike' : 'linkedin',
     label: s.label,
@@ -168,6 +232,16 @@ function list(items, row, tap) {
   return g;
 }
 const wrap = (html) => h(`<div class="stack">${html}</div>`);
+const paragraphs = (items) => items.map((item) => `<p class="body">${esc(item)}</p>`).join('');
+
+function relatedProjects(ids) {
+  const buttons = ids.map((id) => {
+    const index = projects.findIndex((project) => project.id === id);
+    if (index < 0) return '';
+    return `<button class="btn" type="button" data-open-project="${index}">${esc(projects[index].title.split('—')[0].trim())} →</button>`;
+  }).join('');
+  return wrap(card('相关案例', `<div class="btns">${buttons}</div>`));
+}
 
 function aboutPage() {
   return [
@@ -176,6 +250,8 @@ function aboutPage() {
     ),
     wrap(`<p class="big">${esc(identity.headline)}</p><p class="body">${esc(identity.subheadline)}</p>`),
     wrap(kpiRow(identity.metrics)),
+    ...identity.introduction.map(({ title, content }) => wrap(card(title, `<p>${esc(content)}</p>`))),
+    wrap(`<div class="btns"><button class="btn btn--primary" type="button" data-open-app="projects">查看作品集</button><button class="btn" type="button" data-open-app="experience">查看实践记录</button></div>`),
   ];
 }
 
@@ -183,6 +259,7 @@ function caseSections(detail) {
   return [
     wrap(card('场景', `<p>${esc(detail.background)}</p>`)),
     wrap(card('我的角色', `<p>${esc(detail.role)}</p>`)),
+    wrap(card('体验流程', ul(detail.walkthrough))),
     wrap(card('方案与取舍', ul(detail.architecture))),
     wrap(card('一次具体迭代', `<p>${esc(detail.iteration)}</p>`)),
     wrap(card('验证结果', ul(detail.results))),
@@ -211,7 +288,7 @@ function projectsPage() {
 
 function capsPage() {
   return [
-    wrap(`<p class="body">四个维度的方法论与实战，点开查看具体做法。</p>`),
+    wrap(`<p class="body">从任务拆解、权限边界、异常验收到原型走查，每项都有做过的项目和复查方法。</p>`),
     list(
       capabilities,
       (c, i) =>
@@ -219,8 +296,10 @@ function capsPage() {
       (c) =>
         push(c.title, [
           wrap(`<span class="eyebrow">${esc(c.tag)}</span><p class="lead">${esc(c.summary)}</p>`),
-          wrap(card('我是怎么做的', ul(c.highlights))),
+          wrap(card('具体做法', ul(c.highlights))),
+          wrap(card('怎么验收', `<p>${esc(c.check)}</p>`)),
           wrap(chips(c.tools)),
+          relatedProjects(c.projectIds),
         ])
     ),
   ];
@@ -234,42 +313,47 @@ function expPage() {
       (e) =>
         push(e.company, [
           wrap(`<span class="eyebrow">${esc(e.period)}</span><p class="lead">${esc(e.title)}</p>${card('', `<p>${esc(e.summary)}</p>`)}`),
-          ...(e.detail ? caseSections(e.detail) : []),
+          ...(e.detail ? caseSections(e.detail) : [wrap(card('走查与验收', ul(e.highlights)))]),
           wrap(chips(e.tags)),
+          ...(e.projectIds ? [relatedProjects(e.projectIds)] : []),
         ])
     ),
   ];
+}
+
+function openArticle(a) {
+  push(a.title, [
+    wrap(`<span class="eyebrow">${esc(a.tag)} · ${esc(a.readTime)}</span><p class="lead">${esc(a.excerpt)}</p>`),
+    wrap(paragraphs(a.content)),
+    relatedProjects(a.projectIds),
+  ]);
 }
 
 function notesPage() {
   return [
     list(
       articles,
-      (a) => `<span class="lrow__t"><b>${esc(a.title)}</b><small>${esc(a.tag)} · ${esc(a.readTime)}</small></span>`,
-      (a) =>
-        push('手记', [
-          wrap(
-            `<span class="eyebrow">${esc(a.tag)} · ${esc(a.readTime)}</span><h2 class="art-title">${esc(a.title)}</h2>${a.content.map((c) => `<p class="body">${esc(c)}</p>`).join('')}`
-          ),
-        ])
+      (a) => `<span class="lrow__t"><b>${esc(a.title)}</b><small>${esc(a.excerpt)}</small></span>`,
+      openArticle
     ),
   ];
 }
 
 function contactPage() {
   const g = h('<div class="stack"></div>');
-  const email = esc(contact.email);
   const wechat = esc(contact.wechat);
-  const hasBtns = Boolean(email || wechat);
   g.innerHTML = `
-    <div class="card"><p>${esc(contact.availability)}</p>
-      ${hasBtns ? `<div class="btns">
-        ${email ? `<a class="btn btn--primary" href="mailto:${email}">发送邮件</a><button class="btn" type="button" data-copy="${email}">复制邮箱</button>` : ''}
-        ${wechat ? `<button class="btn" type="button" data-copy="${wechat}">复制微信</button>` : ''}
-      </div>` : ''}
-      ${email ? `<div class="kv"><span>邮箱</span><em>${email}</em></div>` : ''}
-      ${wechat ? `<div class="kv"><span>微信</span><em>${wechat}</em></div>` : ''}
-    </div>
+    <p class="body">${esc(contact.availability)}</p>
+    ${contact.emails.map(({ label, address }) => `
+      <div class="card">
+        <h3>${esc(label)}</h3>
+        <p>${esc(address)}</p>
+        <div class="btns">
+          <a class="btn btn--primary" href="mailto:${esc(address)}" aria-label="写邮件到${esc(label)}">写邮件</a>
+          <button class="btn" type="button" data-copy="${esc(address)}" aria-label="复制${esc(label)}地址">复制邮箱</button>
+        </div>
+      </div>`).join('')}
+    ${wechat ? `<div class="card"><div class="kv"><span>微信</span><em>${wechat}</em></div><div class="btns"><button class="btn" type="button" data-copy="${wechat}">复制微信</button></div></div>` : ''}
     ${contact.socials.length ? `<div class="group">${contact.socials.map((s) => `<a class="lrow" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer"><span class="lrow__t"><b>${esc(s.label)}</b><small>${esc(s.handle)}</small></span><span class="chev">›</span></a>`).join('')}</div>` : ''}`;
   return [g];
 }
@@ -301,9 +385,13 @@ function syncNav() {
   const y = $('.page__scroll', top).scrollTop;
   const navBar = $('.nav', appEl);
   if (navBar) navBar.classList.toggle('is-scrolled', y > 18);
-  $('.nav__title', appEl).style.opacity = y > 30 ? 1 : 0;
-  $('.nav__title', appEl).textContent = top._title;
-  $('.nav__back span', appEl).textContent = stack.length > 1 ? stack[stack.length - 2]._title : '电脑桌面';
+  const titleEl = $('.nav__title', appEl);
+  if (titleEl) {
+    titleEl.textContent = top._title;
+    titleEl.style.opacity = y > 24 || stack.length > 1 ? 1 : 0.72;
+  }
+  const backSpan = $('.nav__back span', appEl);
+  if (backSpan) backSpan.textContent = stack.length > 1 ? stack[stack.length - 2]._title : '桌面';
 }
 
 function push(title, nodes) {
@@ -331,17 +419,43 @@ function back() {
   syncNav();
 }
 
+function syncOsDock() {
+  document.querySelectorAll('.os-dock__item').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.openApp === currentApp);
+  });
+}
+
 function openAppInComputer(id, animate = true) {
   if (!APPS[id]) return;
+  if (animate) scene?.playSfx?.('ui');
+  const wasOpen = Boolean(currentApp);
   currentApp = id;
   const app = APPS[id];
-  appEl.innerHTML = `<div class="app__inner">
+  appEl.innerHTML = `<div class="app__window">
     <div class="nav">
-      <button class="nav__back" type="button" aria-label="返回">‹ <span>电脑桌面</span></button>
-      <b class="nav__title"></b>
+      <div class="nav__left">
+        <div class="mac-lights" aria-label="窗口控制">
+          <button class="mac-dot mac-dot--close" type="button" data-close-window title="返回 Bento 桌面"></button>
+          <span class="mac-dot mac-dot--min"></span>
+          <span class="mac-dot mac-dot--max"></span>
+        </div>
+        <button class="nav__back" type="button" aria-label="返回">‹ <span>桌面</span></button>
+      </div>
+      <b class="nav__title">${esc(app.title)}</b>
       <button class="nav__desk" type="button" data-exit-computer>返回办公桌</button>
     </div>
-    <div class="pages"></div>
+    <div class="app__body">
+      <aside class="app__sidebar" aria-label="栏目导航">
+        ${ORDER.map(
+          (oid) => `
+          <button class="side-item ${oid === id ? 'is-active' : ''}" type="button" data-open-app="${oid}">
+            <span class="side-item__ico">${icon(oid)}</span>
+            <span class="side-item__txt">${esc(APPS[oid].title)}</span>
+          </button>`
+        ).join('')}
+      </aside>
+      <div class="pages"></div>
+    </div>
   </div>`;
   appEl.hidden = false;
   osHomeEl.classList.add('is-behind');
@@ -350,15 +464,17 @@ function openAppInComputer(id, animate = true) {
   $('.pages', appEl).append(root);
   stack.push(root);
   syncNav();
+  syncOsDock();
   $('.nav__back', appEl).addEventListener('click', back);
+  $('[data-close-window]', appEl)?.addEventListener('click', closeAppToOsHome);
 
-  if (animate) {
+  if (animate && !wasOpen) {
     appEl.animate(
       [
-        { transform: 'scale(.92)', opacity: 0 },
+        { transform: 'translateY(14px) scale(.96)', opacity: 0 },
         { transform: 'none', opacity: 1 },
       ],
-      { duration: 320, easing: EASE }
+      { duration: 280, easing: EASE }
     );
   }
 }
@@ -369,9 +485,9 @@ function closeAppToOsHome() {
   const a = appEl.animate(
     [
       { transform: 'none', opacity: 1 },
-      { transform: 'scale(.94)', opacity: 0 },
+      { transform: 'translateY(12px) scale(.96)', opacity: 0 },
     ],
-    { duration: 240, easing: 'ease-in', fill: 'forwards' }
+    { duration: 220, easing: 'ease-in', fill: 'forwards' }
   );
   a.onfinish = () => {
     appEl.hidden = true;
@@ -379,15 +495,18 @@ function closeAppToOsHome() {
     a.cancel();
     currentApp = null;
     stack = [];
+    syncOsDock();
   };
 }
 
-function enterComputer(initialAppId = null) {
+function enterComputer(initialAppId = null, customSfx = null) {
   if (inComputer || isTransitioning) {
     if (inComputer && initialAppId) openAppInComputer(initialAppId, true);
     return;
   }
   isTransitioning = true;
+  if (customSfx) scene?.playSfx?.(customSfx);
+  else scene?.playSfx?.('computer', { enter: true });
   $('#scene-tip').hidden = true;
   document.body.classList.add('in-computer');
 
@@ -402,6 +521,7 @@ function enterComputer(initialAppId = null) {
       osHomeEl.classList.remove('is-behind');
       currentApp = null;
       stack = [];
+      syncOsDock();
     }
     computerEl.animate(
       [
@@ -425,6 +545,7 @@ function enterComputer(initialAppId = null) {
 function exitComputer() {
   if (!inComputer || isTransitioning) return;
   isTransitioning = true;
+  scene?.playSfx?.('computer', { enter: false });
   const a = computerEl.animate(
     [
       { transform: 'none', opacity: 1 },
@@ -488,10 +609,137 @@ function closeToolbox() {
 
 $('#toolbox-close')?.addEventListener('click', closeToolbox);
 
+const musicPlayerEl = $('#music-player');
+const musicToggleBtn = $('#music-toggle-btn');
+let isSeekingProgress = false;
+
+function formatSec(sec) {
+  if (!Number.isFinite(sec) || sec <= 0) return '00:00';
+  const s = Math.floor(sec);
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function syncMusicProgress() {
+  if (!musicPlayerEl || musicPlayerEl.hidden || isSeekingProgress || !scene?.music?.getProgress) return;
+  const { current, duration, ratio } = scene.music.getProgress();
+  const bar = $('#mp-progress', musicPlayerEl);
+  const curEl = $('#mp-cur', musicPlayerEl);
+  const durEl = $('#mp-dur', musicPlayerEl);
+  if (bar) bar.value = String(Math.round(ratio * 1000));
+  if (curEl) curEl.textContent = formatSec(current);
+  if (durEl) durEl.textContent = formatSec(duration);
+}
+setInterval(syncMusicProgress, 250);
+
+function renderMusicPlayer(state) {
+  if (!musicPlayerEl || !state) return;
+  const { playing, currentIdx, volume, track, tracks } = state;
+  const prog = scene?.music?.getProgress?.() || { current: 0, duration: 0, ratio: 0 };
+  if (musicToggleBtn) {
+    musicToggleBtn.classList.toggle('is-active', playing);
+    musicToggleBtn.textContent = playing ? '🎵 播放中' : '🎵 音乐';
+  }
+  musicPlayerEl.innerHTML = `
+    <div class="mp__head">
+      <div class="mp__disc ${playing ? 'is-spinning' : ''}" aria-hidden="true"><i></i></div>
+      <div class="mp__now">
+        <b>${esc(track?.title || '卧室音响')}</b>
+        <small>${esc(track?.artist || '点击播放音乐')}</small>
+      </div>
+      <button class="toolbox__close" type="button" id="mp-close" aria-label="收起播放器">✕</button>
+    </div>
+    <div class="mp__progress-wrap">
+      <span class="mp__time" id="mp-cur">${formatSec(prog.current)}</span>
+      <input class="mp__progress" id="mp-progress" type="range" min="0" max="1000" step="1" value="${Math.round(prog.ratio * 1000)}" aria-label="播放进度" />
+      <span class="mp__time" id="mp-dur">${formatSec(prog.duration)}</span>
+    </div>
+    <div class="mp__controls">
+      <button class="mp__ctl" type="button" id="mp-prev" title="上一首">⏮</button>
+      <button class="mp__ctl mp__ctl--play" type="button" id="mp-play" title="${playing ? '暂停' : '播放'}">${playing ? '⏸' : '▶'}</button>
+      <button class="mp__ctl" type="button" id="mp-next" title="下一首">⏭</button>
+      <input class="mp__vol" id="mp-vol" type="range" min="0" max="1" step="0.05" value="${volume}" aria-label="音乐音量" />
+    </div>
+    <div class="mp__list">
+      ${tracks
+        .map(
+          (t) => `
+          <button type="button" class="mp__track ${t.idx === currentIdx ? 'is-active' : ''}" data-mp-track="${t.idx}">
+            <span class="mp__track-name">${esc(t.title)}</span>
+            <small>${esc(t.artist)}</small>
+          </button>`
+        )
+        .join('')}
+    </div>
+    <label class="mp__upload">
+      <span>＋ 导入本地音乐（MP3 / WAV / OGG）</span>
+      <input type="file" id="mp-file" accept="audio/*" multiple hidden />
+    </label>`;
+}
+
+function openMusicPlayer(forceState = null) {
+  if (!musicPlayerEl || !scene?.music) return;
+  closeToolbox();
+  const st = forceState || scene.music.getState();
+  renderMusicPlayer(st);
+  musicPlayerEl.hidden = false;
+}
+
+function closeMusicPlayer() {
+  if (musicPlayerEl) musicPlayerEl.hidden = true;
+}
+
+musicPlayerEl?.addEventListener('change', (e) => {
+  if (e.target.id === 'mp-file' && e.target.files?.length && scene?.music) {
+    const st = scene.music.addLocalFiles(e.target.files);
+    renderMusicPlayer(st);
+    say(`🎵 已导入并播放：${st.track?.title || '本地音频'}`);
+  }
+});
+
+musicPlayerEl?.addEventListener('pointerdown', (e) => {
+  if (e.target.id === 'mp-progress') isSeekingProgress = true;
+});
+musicPlayerEl?.addEventListener('pointerup', (e) => {
+  if (e.target.id === 'mp-progress') {
+    isSeekingProgress = false;
+    scene?.music?.seek?.(Number(e.target.value) / 1000);
+    syncMusicProgress();
+  }
+});
+musicPlayerEl?.addEventListener('input', (e) => {
+  if (e.target.id === 'mp-vol' && scene?.music) {
+    scene.music.setVolume(e.target.value);
+  } else if (e.target.id === 'mp-progress' && scene?.music) {
+    const ratio = Number(e.target.value) / 1000;
+    const { duration } = scene.music.getProgress();
+    const curEl = $('#mp-cur', musicPlayerEl);
+    if (curEl) curEl.textContent = formatSec(ratio * duration);
+  }
+});
+musicPlayerEl?.addEventListener('change', (e) => {
+  if (e.target.id === 'mp-progress' && scene?.music) {
+    isSeekingProgress = false;
+    scene.music.seek(Number(e.target.value) / 1000);
+    syncMusicProgress();
+  }
+});
+
+// 点击音乐播放器外部任意区域自动收起音乐面板
+document.addEventListener(
+  'pointerdown',
+  (e) => {
+    if (musicPlayerEl && !musicPlayerEl.hidden && !e.target.closest('#music-player, #music-toggle-btn')) {
+      closeMusicPlayer();
+    }
+  },
+  { passive: true }
+);
+
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (inComputer) back();
     else if (toolboxEl && !toolboxEl.hidden) closeToolbox();
+    else if (musicPlayerEl && !musicPlayerEl.hidden) closeMusicPlayer();
   }
 });
 
@@ -531,8 +779,44 @@ syncMoodUI(inferMoodByTime(), false);
 syncLightUI({ on: shouldMainLightBeOnByTime(), manual: false });
 
 document.addEventListener('click', (e) => {
+  if (e.target.closest('#music-toggle-btn')) {
+    if (!musicPlayerEl) return;
+    if (musicPlayerEl.hidden) openMusicPlayer();
+    else closeMusicPlayer();
+    return;
+  }
+  if (e.target.closest('#mp-close')) return closeMusicPlayer();
+  if (e.target.closest('#mp-play') && scene?.music) {
+    renderMusicPlayer(scene.music.toggle());
+    return;
+  }
+  if (e.target.closest('#mp-prev') && scene?.music) {
+    renderMusicPlayer(scene.music.prev());
+    return;
+  }
+  if (e.target.closest('#mp-next') && scene?.music) {
+    renderMusicPlayer(scene.music.next());
+    return;
+  }
+  const mpTrack = e.target.closest('[data-mp-track]');
+  if (mpTrack && scene?.music) {
+    renderMusicPlayer(scene.music.selectTrack(Number(mpTrack.dataset.mpTrack)));
+    return;
+  }
+  const sfxBtn = e.target.closest('#sfx-mute-btn');
+  if (sfxBtn) {
+    if (!scene?.setMuted) return;
+    const nextMuted = !scene.isMuted();
+    scene.setMuted(nextMuted);
+    sfxBtn.textContent = nextMuted ? '🔇' : '🔊';
+    sfxBtn.title = nextMuted ? '音效已静音（点击恢复）' : '切换房间交互音效与窗外微风（点击静音）';
+    if (!nextMuted) scene.playSfx?.('ui');
+    say(nextMuted ? '🔇 已静音房间交互音效与窗外微风' : '🔊 已开启房间交互音效与窗外微风');
+    return;
+  }
   const toggleBtn = e.target.closest('#widget-toggle');
   if (toggleBtn) {
+    scene?.playSfx?.('ui');
     const widget = $('#intro-widget');
     const extra = $('#widget-extra');
     if (widget && extra) {
@@ -568,6 +852,24 @@ document.addEventListener('click', (e) => {
   }
   if (e.target.closest('[data-enter-computer]')) return enterComputer(null);
   if (e.target.closest('[data-exit-computer]')) return exitComputer();
+  const openProj = e.target.closest('[data-open-project]');
+  if (openProj) {
+    const p = projects[Number(openProj.dataset.openProject)];
+    if (p) {
+      openAppInComputer('projects', true);
+      push(p.title.split('—')[0].trim(), projectDetail(p));
+    }
+    return;
+  }
+  const openArt = e.target.closest('[data-open-article]');
+  if (openArt) {
+    const a = articles[Number(openArt.dataset.openArticle)];
+    if (a) {
+      openAppInComputer('notes', true);
+      openArticle(a);
+    }
+    return;
+  }
   const openBtn = e.target.closest('[data-open-app]');
   if (openBtn) return openAppInComputer(openBtn.dataset.openApp, true);
   const copy = e.target.closest('[data-copy]');
@@ -604,8 +906,18 @@ scene = createDeskScene({
   },
   onPick: (target) => {
     closeToolbox();
-    if (target === 'contact' && !hasContact) {
-      say('☕ 喝杯热拿铁休息一下（联系方式待补充）');
+    closeMusicPlayer();
+    if (target === 'contact') {
+      scene?.playSfx?.('coffee');
+      if (!hasContact) {
+        say('☕ 喝杯热拿铁休息一下（联系方式待补充）');
+        return;
+      }
+      enterComputer('contact', 'coffee');
+      return;
+    }
+    if (target === 'about') {
+      enterComputer('about', 'robot');
       return;
     }
     if (target === 'computer') enterComputer(null);
@@ -615,8 +927,13 @@ scene = createDeskScene({
   onLightChange: (st) => syncLightUI(st),
   onEasterEgg: (egg) => {
     if (egg.type === 'macbook') {
+      if (egg.open) closeMusicPlayer();
       if (toolboxEl) toolboxEl.hidden = !egg.open;
       say(egg.open ? '💻 已拉出 MacBook Pro · 查看我的 AI 工具箱' : '💻 已将 MacBook Pro 推回增高架');
+      return;
+    }
+    if (egg.type === 'music-player') {
+      openMusicPlayer(egg.state);
       return;
     }
     if (egg.message) say(egg.message);

@@ -244,6 +244,154 @@ function createRugTexture() {
   return tex;
 }
 
+// 门外清新明亮的居家客厅一角贴图（浅木地板斜射阳光 + 奶油白沙发一角 + 鲜绿大盆栽，轻松自然生活感）
+function createHallwayViewTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 1024;
+  const g = c.getContext('2d');
+
+  // 明亮温暖的奶油白客厅墙面 + 浅橡木地板
+  const bg = g.createLinearGradient(0, 0, 0, 1024);
+  bg.addColorStop(0, '#f8f2e8');
+  bg.addColorStop(0.6, '#f2e8da');
+  bg.addColorStop(0.62, '#d8b48c');
+  bg.addColorStop(1, '#b68c62');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, 512, 1024);
+
+  // 柔和墙面转角明暗（非对称自然空间感）
+  const wallShade = g.createLinearGradient(0, 0, 512, 0);
+  wallShade.addColorStop(0, 'rgba(255, 250, 238, 0.45)');
+  wallShade.addColorStop(0.65, 'rgba(255, 248, 236, 0.0)');
+  wallShade.addColorStop(1, 'rgba(166, 138, 110, 0.22)');
+  g.fillStyle = wallShade;
+  g.fillRect(0, 0, 512, 640);
+
+  // 白色踢脚线 + 浅橡木地板拼接线
+  g.fillStyle = '#faf6f0';
+  g.fillRect(0, 616, 512, 24);
+  g.strokeStyle = 'rgba(120, 84, 48, 0.22)';
+  g.lineWidth = 2;
+  for (let i = -2; i <= 4; i += 1) {
+    g.beginPath();
+    g.moveTo(90 + i * 78, 640);
+    g.lineTo(-40 + i * 145, 1024);
+    g.stroke();
+  }
+
+  // 从左侧客厅大窗斜射进来的大片温暖阳光光斑（铺在墙面和地板上）
+  g.fillStyle = 'rgba(255, 242, 206, 0.48)';
+  g.beginPath();
+  g.moveTo(0, 140);
+  g.lineTo(310, 460);
+  g.lineTo(420, 920);
+  g.lineTo(0, 820);
+  g.closePath();
+  g.fill();
+
+  const sunBloom = g.createRadialGradient(70, 260, 20, 120, 340, 320);
+  sunBloom.addColorStop(0, 'rgba(255, 250, 230, 0.72)');
+  sunBloom.addColorStop(1, 'rgba(255, 240, 205, 0)');
+  g.fillStyle = sunBloom;
+  g.fillRect(0, 0, 512, 760);
+
+  // 左侧露出半截温暖的奶油白布艺沙发扶手 + 暖橘色抱枕（打破居中对称）
+  g.fillStyle = '#e7dfd3';
+  g.beginPath();
+  g.roundRect(-60, 540, 220, 155, 26);
+  g.fill();
+  g.fillStyle = '#efe8dd';
+  g.beginPath();
+  g.roundRect(-40, 588, 210, 95, 22);
+  g.fill();
+  g.fillStyle = '#e09164';
+  g.beginPath();
+  g.roundRect(44, 520, 82, 86, 18);
+  g.fill();
+  // 沙发细木脚
+  g.fillStyle = '#8b623f';
+  g.fillRect(126, 692, 12, 34);
+
+  // 右侧生机勃勃的高大龟背竹/琴叶榕绿植（鲜亮自然绿意）
+  g.fillStyle = '#e8dfd4';
+  g.beginPath();
+  g.roundRect(350, 610, 118, 126, 16);
+  g.fill();
+  g.strokeStyle = '#4f7a53';
+  g.lineWidth = 7;
+  g.lineCap = 'round';
+  [
+    [408, 612, 368, 430],
+    [412, 612, 432, 380],
+    [404, 612, 336, 495],
+    [416, 612, 466, 465],
+  ].forEach(([x1, y1, x2, y2]) => {
+    g.beginPath();
+    g.moveTo(x1, y1);
+    g.quadraticCurveTo((x1 + x2) * 0.5, (y1 + y2) * 0.52, x2, y2);
+    g.stroke();
+  });
+  [
+    [356, 425, 44, 24, -0.5, '#4b8a5b'],
+    [432, 372, 48, 26, 0.35, '#5ca06c'],
+    [324, 490, 42, 22, -0.75, '#3f784d'],
+    [468, 462, 40, 22, 0.6, '#67ac75'],
+    [396, 456, 46, 25, -0.1, '#539463'],
+  ].forEach(([lx, ly, rx, ry, rot, col]) => {
+    g.save();
+    g.translate(lx, ly);
+    g.rotate(rot);
+    g.fillStyle = col;
+    g.beginPath();
+    g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  });
+
+  // 墙面右上方一盏极简圆球磨砂壁灯（柔和暖点缀）
+  const lampGlow = g.createRadialGradient(340, 220, 10, 340, 220, 110);
+  lampGlow.addColorStop(0, 'rgba(255, 246, 222, 0.92)');
+  lampGlow.addColorStop(0.4, 'rgba(255, 228, 176, 0.32)');
+  lampGlow.addColorStop(1, 'rgba(255, 220, 165, 0)');
+  g.fillStyle = lampGlow;
+  g.fillRect(220, 100, 240, 240);
+  g.fillStyle = '#fffaf0';
+  g.beginPath();
+  g.arc(340, 220, 20, 0, Math.PI * 2);
+  g.fill();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// 长虹竖纹磨砂玻璃贴图（用于门扇上部透光窄窗）
+function createFlutedGlassTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 512;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0, '#fff2dc');
+  grad.addColorStop(0.5, '#f8dfc0');
+  grad.addColorStop(1, '#e8c7a0');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 256, 512);
+  for (let x = 0; x < 256; x += 12) {
+    const flute = g.createLinearGradient(x, 0, x + 12, 0);
+    flute.addColorStop(0, 'rgba(130, 105, 82, 0.24)');
+    flute.addColorStop(0.35, 'rgba(255, 252, 245, 0.42)');
+    flute.addColorStop(0.75, 'rgba(255, 240, 215, 0.14)');
+    flute.addColorStop(1, 'rgba(120, 96, 75, 0.26)');
+    g.fillStyle = flute;
+    g.fillRect(x, 0, 12, 512);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function createArtPosterTexture(variant = 0) {
   const c = document.createElement('canvas');
   c.width = 256;
@@ -477,7 +625,7 @@ function createAtmosphericSkyDome() {
   return { mesh, uniforms, setMood };
 }
 
-/** Studio Display 屏幕：iOS 液态玻璃 6 图标桌面缩影 */
+/** Studio Display 屏幕：高级深空暖灰 macOS Bento 工作台缩影（与点入后的 OS 风格 100% 统一） */
 function createStudioScreen() {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
@@ -487,82 +635,144 @@ function createStudioScreen() {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
 
-  const apps = [
-    { name: '关于我', c1: '#6ad0ff', c2: '#2f7bff', glyph: '👤' },
-    { name: '作品集', c1: '#ffb36b', c2: '#ff6a3d', glyph: '◫' },
-    { name: '能力', c1: '#c78bff', c2: '#6a5cff', glyph: '✦' },
-    { name: '履历', c1: '#6ee58f', c2: '#17a864', glyph: '☰' },
-    { name: '手记', c1: '#ffe07a', c2: '#ffb800', glyph: '✎' },
-    { name: '联系我', c1: '#5df08a', c2: '#14b34c', glyph: '✉' },
-  ];
+  const dockColors = ['#2f7bff', '#ff6a3d', '#8b63ff', '#17a864', '#f5b400'];
 
   function rrect(x, y, w, h, r, fill, stroke) {
     g.beginPath();
     g.roundRect(x, y, w, h, r);
     if (fill) { g.fillStyle = fill; g.fill(); }
-    if (stroke) { g.strokeStyle = stroke; g.lineWidth = 2; g.stroke(); }
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1.5; g.stroke(); }
   }
 
   function draw(t, isHovered = false, mood = 'sunset') {
+    // 1) 深炭暖灰高级 macOS 壁纸底色 + 克制流体微光
     const bg = g.createLinearGradient(0, 0, 1024, 576);
-    if (mood === 'night') {
-      bg.addColorStop(0, '#1e295b');
-      bg.addColorStop(0.55, '#3b2d6f');
-      bg.addColorStop(1, '#5d346b');
-    } else if (mood === 'noon') {
-      bg.addColorStop(0, '#2e86ff');
-      bg.addColorStop(0.55, '#5cc8ff');
-      bg.addColorStop(1, '#b8e8ff');
-    } else if (mood === 'morning') {
-      bg.addColorStop(0, '#4f9eff');
-      bg.addColorStop(0.55, '#6ec5ff');
-      bg.addColorStop(1, '#ffd0a1');
-    } else {
-      bg.addColorStop(0, '#5a60bd');
-      bg.addColorStop(0.5, '#bd6492');
-      bg.addColorStop(1, '#f49062');
-    }
+    bg.addColorStop(0, '#14171f');
+    bg.addColorStop(0.55, '#1b1f29');
+    bg.addColorStop(1, '#12151c');
     g.fillStyle = bg;
     g.fillRect(0, 0, 1024, 576);
 
-    g.fillStyle = 'rgba(255,255,255,0.92)';
-    g.font = '700 18px Inter, sans-serif';
+    const g1 = g.createRadialGradient(180, 110, 20, 180, 110, 420);
+    g1.addColorStop(0, mood === 'morning' || mood === 'noon' ? 'rgba(116, 182, 248, 0.28)' : 'rgba(224, 150, 92, 0.28)');
+    g1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    g.fillStyle = g1;
+    g.fillRect(0, 0, 1024, 576);
+
+    const g2 = g.createRadialGradient(840, 460, 20, 840, 460, 400);
+    g2.addColorStop(0, 'rgba(92, 136, 218, 0.24)');
+    g2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    g.fillStyle = g2;
+    g.fillRect(0, 0, 1024, 576);
+
+    // 2) 顶部超细 macOS 菜单栏
+    g.fillStyle = 'rgba(10, 12, 16, 0.55)';
+    g.fillRect(0, 0, 1024, 38);
+    g.fillStyle = 'rgba(255,255,255,0.88)';
+    g.font = '600 15px "Noto Sans SC", Inter, sans-serif';
+    g.fillText(`${PROFILE.identity.name} · Studio`, 28, 24);
     const d = new Date();
-    g.fillText(`${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`, 36, 36);
-    g.font = '600 16px "Noto Sans SC", Inter, sans-serif';
-    g.fillText(`${PROFILE.identity.name} · AI PM OS`, 428, 36);
-    g.fillText('5G   100%', 895, 36);
-
-    rrect(128, 78, 768, 384, 40, isHovered ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.2)', isHovered ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.5)');
-
-    apps.forEach((app, i) => {
-      const col = i % 3;
-      const row = Math.floor(i / 3);
-      const cx = 278 + col * 234;
-      const cy = 186 + row * 168;
-      const size = 94;
-      const ig = g.createLinearGradient(cx - size / 2, cy - size / 2, cx - size / 2, cy + size / 2);
-      ig.addColorStop(0, app.c1);
-      ig.addColorStop(1, app.c2);
-      rrect(cx - size / 2, cy - size / 2, size, size, 24, ig, 'rgba(255,255,255,0.55)');
-      g.fillStyle = '#ffffff';
-      g.font = '700 40px Inter, sans-serif';
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillText(app.glyph, cx, cy + 2);
-      g.font = '600 20px "Noto Sans SC", sans-serif';
-      g.fillText(app.name, cx, cy + 72);
-    });
+    g.textAlign = 'right';
+    g.fillText(`${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`, 996, 24);
     g.textAlign = 'left';
-    g.textBaseline = 'alphabetic';
 
-    const pulse = 0.85 + Math.sin(t * 3.2) * 0.15;
-    rrect(322, 492, 380, 50, 25, isHovered ? 'rgba(255,255,255,0.94)' : `rgba(255,255,255,${0.28 * pulse})`, 'rgba(255,255,255,0.75)');
-    g.fillStyle = isHovered ? '#1c1c1e' : '#ffffff';
-    g.font = '700 20px "Noto Sans SC", Inter, sans-serif';
+    const cardFill = isHovered ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.075)';
+    const cardStroke = isHovered ? 'rgba(255,255,255,0.34)' : 'rgba(255,255,255,0.14)';
+
+    // 3) 左侧 Bento 个人档案卡
+    rrect(58, 66, 376, 412, 24, cardFill, cardStroke);
+    const av = g.createLinearGradient(86, 94, 134, 142);
+    av.addColorStop(0, '#ffb340');
+    av.addColorStop(1, '#ff375f');
+    rrect(86, 94, 48, 48, 24, av);
+    g.fillStyle = '#fff';
+    g.font = '800 22px Inter, sans-serif';
     g.textAlign = 'center';
-    g.fillText('✦  点击屏幕进入电脑桌面', 512, 524);
+    g.fillText(PROFILE.identity.name[0] || 's', 110, 126);
     g.textAlign = 'left';
+
+    g.font = '700 22px Inter, sans-serif';
+    g.fillText(PROFILE.identity.name, 148, 118);
+    g.fillStyle = 'rgba(255,255,255,0.62)';
+    g.font = '500 14px "Noto Sans SC", sans-serif';
+    g.fillText(PROFILE.identity.role, 148, 138);
+
+    g.fillStyle = '#fff';
+    g.font = '800 26px "Noto Sans SC", sans-serif';
+    g.fillText('AI 助手与交互原型', 86, 206);
+    g.fillStyle = 'rgba(255,255,255,0.68)';
+    g.font = '400 15px "Noto Sans SC", sans-serif';
+    g.fillText('把用户交给 AI 的事真正办成', 86, 238);
+
+    // 3 格数据指标
+    PROFILE.identity.metrics.slice(0, 3).forEach((m, i) => {
+      const mx = 86 + i * 108;
+      rrect(mx, 286, 98, 74, 14, 'rgba(255,255,255,0.06)', 'rgba(255,255,255,0.1)');
+      g.fillStyle = '#fff';
+      g.font = '700 18px "Noto Sans SC", sans-serif';
+      g.fillText(m.value, mx + 12, 318);
+      g.fillStyle = 'rgba(255,255,255,0.58)';
+      g.font = '400 11px "Noto Sans SC", sans-serif';
+      g.fillText(m.label.slice(0, 6), mx + 12, 344);
+    });
+
+    const pulse = 0.88 + Math.sin(t * 3.0) * 0.12;
+    rrect(86, 404, 320, 44, 22, isHovered ? '#ffffff' : `rgba(245,242,236,${0.92 * pulse})`);
+    g.fillStyle = '#16171c';
+    g.font = '700 16px "Noto Sans SC", sans-serif';
+    g.textAlign = 'center';
+    g.fillText('点击屏幕进入工作台  →', 246, 432);
+    g.textAlign = 'left';
+
+    // 4) 右上 Bento 作品集列表卡
+    rrect(456, 66, 510, 246, 24, cardFill, cardStroke);
+    g.fillStyle = 'rgba(255,255,255,0.55)';
+    g.font = '700 13px "Noto Sans SC", sans-serif';
+    g.fillText('代表作品集', 482, 98);
+    const dotCols = ['#ff6a3d', '#2f7bff', '#17a864', '#ff6a3d'];
+    PROFILE.projects.slice(0, 4).forEach((p, i) => {
+      const py = 114 + i * 46;
+      rrect(478, py, 466, 38, 10, 'rgba(255,255,255,0.045)');
+      g.fillStyle = dotCols[i % 4];
+      g.beginPath();
+      g.arc(496, py + 19, 4.5, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#fff';
+      g.font = '600 15px "Noto Sans SC", sans-serif';
+      g.fillText(p.title.split('—')[0].trim(), 512, py + 24);
+      g.fillStyle = 'rgba(255,255,255,0.5)';
+      g.font = '400 13px "Noto Sans SC", sans-serif';
+      g.textAlign = 'right';
+      g.fillText(p.category, 926, py + 24);
+      g.textAlign = 'left';
+    });
+
+    // 5) 右下双小卡片（核心能力 + 产品手记）
+    rrect(456, 330, 246, 148, 22, cardFill, cardStroke);
+    g.fillStyle = 'rgba(255,255,255,0.55)';
+    g.font = '700 13px "Noto Sans SC", sans-serif';
+    g.fillText('核心能力', 478, 360);
+    g.fillStyle = 'rgba(255,255,255,0.84)';
+    g.font = '500 14px "Noto Sans SC", sans-serif';
+    PROFILE.capabilities.slice(0, 3).forEach((c, i) => {
+      g.fillText(`•  ${c.title.slice(0, 12)}`, 478, 392 + i * 28);
+    });
+
+    rrect(720, 330, 246, 148, 22, cardFill, cardStroke);
+    g.fillStyle = 'rgba(255,255,255,0.55)';
+    g.font = '700 13px "Noto Sans SC", sans-serif';
+    g.fillText('产品手记', 742, 360);
+    g.fillStyle = 'rgba(255,255,255,0.88)';
+    g.font = '600 14px "Noto Sans SC", sans-serif';
+    PROFILE.articles.slice(0, 2).forEach((a, i) => {
+      g.fillText(a.title.slice(0, 13), 742, 396 + i * 42);
+    });
+
+    // 6) 底部悬浮 macOS Dock 缩影
+    rrect(368, 504, 288, 52, 18, 'rgba(18, 20, 28, 0.78)', 'rgba(255,255,255,0.16)');
+    dockColors.forEach((col, i) => {
+      rrect(390 + i * 52, 513, 34, 34, 9, col);
+    });
 
     texture.needsUpdate = true;
   }
@@ -1144,113 +1354,558 @@ const MOOD_PRESETS = {
 };
 
 /** 轻柔治愈的 Web Audio Lo-fi 氛围音合成器（默认静音，用户点击 HomePod 才启动） */
+/** 纯 Web Audio API 物理拟真音效 + 随窗帘隔音联动的窗外微风环境音引擎（零外部音频依赖） */
+function createRoomSfxEngine() {
+  let ctx = null;
+  let master = null;
+  let noiseBuf = null;
+  let ambGain = null;
+  let ambFilter = null;
+  let muted = false;
+  let ambientCurtain = 0;
+  let ambientMood = 'sunset';
+  const lastPlayAt = new Map();
+  const COOLDOWN_MS = {
+    switch: 180,
+    curtain: 420,
+    door: 380,
+    wardrobe: 340,
+    bed: 320,
+    chair: 380,
+    mirror: 320,
+    macbook: 280,
+    computer: 350,
+    coffee: 280,
+    robot: 320,
+    mood: 280,
+    ui: 140,
+  };
+
+  function ensure() {
+    if (muted) return null;
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      ctx = new AudioCtx();
+      master = ctx.createGain();
+      master.gain.value = 0.85;
+      master.connect(ctx.destination);
+
+      // 生成 2 秒高质量粉红噪声缓冲（供布料摩擦、羽绒轻拍、窗外微风复用）
+      const len = ctx.sampleRate * 2;
+      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < len; i += 1) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + w * 0.0555179;
+        b1 = 0.99332 * b1 + w * 0.0750759;
+        b2 = 0.969 * b2 + w * 0.153852;
+        b3 = 0.8665 * b3 + w * 0.3104856;
+        b4 = 0.55 * b4 + w * 0.5329522;
+        b5 = -0.7616 * b5 - w * 0.016898;
+        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.045;
+        b6 = w * 0.115926;
+      }
+
+      // 窗外极轻自然微风环境白噪音（带慢速呼吸起伏 + 随窗帘拉合自动隔音变闷）
+      const ambSrc = ctx.createBufferSource();
+      ambSrc.buffer = noiseBuf;
+      ambSrc.loop = true;
+      ambFilter = ctx.createBiquadFilter();
+      ambFilter.type = 'lowpass';
+      ambFilter.frequency.value = 620;
+      ambFilter.Q.value = 0.7;
+
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      lfo.frequency.value = 0.14;
+      lfoGain.gain.value = 130;
+      lfo.connect(lfoGain);
+      lfoGain.connect(ambFilter.frequency);
+      lfo.start();
+
+      ambGain = ctx.createGain();
+      ambGain.gain.value = 0.0001;
+      ambSrc.connect(ambFilter);
+      ambFilter.connect(ambGain);
+      ambGain.connect(master);
+      ambSrc.start();
+      applyAmbient();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  function applyAmbient() {
+    if (!ctx || !ambGain || !ambFilter) return;
+    const now = ctx.currentTime;
+    const moodFreq = ambientMood === 'night' ? 380 : ambientMood === 'morning' ? 760 : ambientMood === 'noon' ? 680 : 540;
+    const moodVol = ambientMood === 'night' ? 0.055 : 0.085;
+    // 拉上窗帘时截止频率降低、音量衰减，真实模拟布料隔音
+    const freq = moodFreq * (1 - ambientCurtain * 0.62);
+    const vol = muted ? 0.0001 : moodVol * (1 - ambientCurtain * 0.64);
+    ambFilter.frequency.setTargetAtTime(Math.max(160, freq), now, 0.18);
+    ambGain.gain.setTargetAtTime(vol, now, 0.25);
+  }
+
+  function tone(freq, dur, { type = 'sine', vol = 0.08, delay = 0, freqEnd = null } = {}) {
+    const c = ensure();
+    if (!c) return;
+    const t0 = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + Math.min(0.015, dur * 0.25));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g);
+    g.connect(master);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  }
+
+  function burst(dur, { freq = 900, q = 1.0, filter = 'bandpass', vol = 0.14, delay = 0, freqEnd = null } = {}) {
+    const c = ensure();
+    if (!c || !noiseBuf) return;
+    const t0 = c.currentTime + delay;
+    const src = c.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+    const f = c.createBiquadFilter();
+    f.type = filter;
+    f.frequency.setValueAtTime(freq, t0);
+    if (freqEnd) f.frequency.exponentialRampToValueAtTime(Math.max(60, freqEnd), t0 + dur);
+    f.Q.value = q;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + Math.min(0.02, dur * 0.2));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f);
+    f.connect(g);
+    g.connect(master);
+    src.start(t0, Math.random() * 1.2);
+    src.stop(t0 + dur + 0.03);
+  }
+
+  function play(kind, opts = {}) {
+    if (muted) return;
+    const nowMs = performance.now();
+    const minGap = COOLDOWN_MS[kind] || 180;
+    if (nowMs - (lastPlayAt.get(kind) || 0) < minGap) return;
+    lastPlayAt.set(kind, nowMs);
+    if (!ensure()) return;
+    if (kind === 'switch') {
+      const on = opts.on !== false;
+      // 机械翘板开关清脆「咔哒」双响
+      burst(0.03, { freq: on ? 2600 : 1850, q: 1.8, vol: 0.28 });
+      tone(on ? 1480 : 980, 0.035, { type: 'triangle', vol: 0.06, freqEnd: on ? 620 : 420 });
+      burst(0.025, { freq: on ? 3200 : 1400, q: 2.2, vol: 0.18, delay: 0.022 });
+      return;
+    }
+    if (kind === 'curtain') {
+      // 布料沙沙摩擦 + 金属滑环轻滑细响
+      burst(0.55, { freq: opts.closed ? 1100 : 1450, freqEnd: opts.closed ? 620 : 880, q: 0.85, vol: 0.22 });
+      [0.04, 0.14, 0.25].forEach((d, idx) => {
+        tone(2400 + idx * 320, 0.055, { type: 'sine', vol: 0.022, delay: d, freqEnd: 1800 });
+      });
+      return;
+    }
+    if (kind === 'door') {
+      const open = opts.open !== false;
+      // 门把手下压「咔嗒」 + 木门柔和开合声
+      burst(0.035, { freq: 2100, q: 2.0, vol: 0.2 });
+      tone(780, 0.04, { type: 'triangle', vol: 0.045, freqEnd: 380 });
+      burst(0.32, { freq: 340, freqEnd: open ? 480 : 220, filter: 'lowpass', vol: 0.18, delay: 0.06 });
+      if (!open) {
+        // 关门结尾沉稳落锁轻碰
+        tone(115, 0.11, { type: 'sine', vol: 0.12, delay: 0.26, freqEnd: 52 });
+        burst(0.055, { freq: 420, filter: 'lowpass', vol: 0.24, delay: 0.26 });
+      }
+      return;
+    }
+    if (kind === 'wardrobe') {
+      const open = opts.open !== false;
+      burst(0.28, { freq: open ? 520 : 380, freqEnd: open ? 320 : 240, filter: 'lowpass', vol: 0.16 });
+      if (!open) tone(155, 0.08, { type: 'sine', vol: 0.08, delay: 0.2, freqEnd: 78 });
+      return;
+    }
+    if (kind === 'bed') {
+      // 羽绒枕闷软「噗噗」轻拍
+      tone(105, 0.11, { type: 'sine', vol: 0.13, freqEnd: 46 });
+      burst(0.11, { freq: 320, filter: 'lowpass', vol: 0.24 });
+      tone(96, 0.09, { type: 'sine', vol: 0.08, delay: 0.12, freqEnd: 44 });
+      burst(0.09, { freq: 280, filter: 'lowpass', vol: 0.16, delay: 0.12 });
+      return;
+    }
+    if (kind === 'chair') {
+      // 顺滑轴承轻转呼呼声
+      burst(0.42, { freq: 420, freqEnd: 920, q: 1.4, vol: 0.16 });
+      return;
+    }
+    if (kind === 'mirror') {
+      const on = opts.on !== false;
+      const notes = on ? [1046.5, 1318.5, 1568] : [784, 659.25];
+      notes.forEach((f, idx) => tone(f, 0.48, { type: 'sine', vol: 0.036, delay: idx * 0.06 }));
+      return;
+    }
+    if (kind === 'macbook') {
+      const open = opts.open !== false;
+      burst(0.18, { freq: open ? 1500 : 1200, freqEnd: open ? 2200 : 850, q: 1.5, vol: 0.13 });
+      tone(open ? 660 : 440, 0.09, { type: 'sine', vol: 0.032, delay: 0.05, freqEnd: open ? 880 : 330 });
+      return;
+    }
+    if (kind === 'computer') {
+      const enter = opts.enter !== false;
+      burst(0.28, { freq: enter ? 600 : 1200, freqEnd: enter ? 1600 : 420, q: 0.9, vol: 0.12 });
+      tone(enter ? 440 : 587, 0.2, { type: 'sine', vol: 0.04, freqEnd: enter ? 660 : 392 });
+      return;
+    }
+    if (kind === 'coffee') {
+      // 清脆陶瓷杯轻碰杯垫 + 柔和黄铜小勺轻叮一声
+      tone(2380, 0.14, { type: 'sine', vol: 0.042, freqEnd: 2260 });
+      tone(3560, 0.09, { type: 'sine', vol: 0.02, delay: 0.015, freqEnd: 3420 });
+      tone(1780, 0.12, { type: 'triangle', vol: 0.025, delay: 0.08, freqEnd: 1620 });
+      return;
+    }
+    if (kind === 'robot') {
+      // 可爱灵动的桌面 AI 机器人双音节电子问候「哔-啵♪」
+      tone(660, 0.09, { type: 'sine', vol: 0.048, freqEnd: 1040 });
+      tone(880, 0.13, { type: 'sine', vol: 0.048, delay: 0.085, freqEnd: 1320 });
+      tone(1320, 0.08, { type: 'triangle', vol: 0.018, delay: 0.16, freqEnd: 1480 });
+      return;
+    }
+    if (kind === 'mood') {
+      const chords = {
+        morning: [523.25, 659.25, 783.99],
+        noon: [587.33, 739.99, 880],
+        sunset: [440, 523.25, 659.25],
+        night: [329.63, 392, 493.88],
+      };
+      (chords[opts.mood] || chords.sunset).forEach((f, idx) => {
+        tone(f, 0.55, { type: 'sine', vol: 0.026, delay: idx * 0.05 });
+      });
+      return;
+    }
+    if (kind === 'ui') {
+      tone(1180, 0.028, { type: 'sine', vol: 0.024, freqEnd: 820 });
+    }
+  }
+
+  return {
+    play,
+    unlock() { ensure(); },
+    setAmbient(curtainProgress, mood) {
+      ambientCurtain = curtainProgress;
+      if (mood) ambientMood = mood;
+      applyAmbient();
+    },
+    setMuted(v) {
+      muted = Boolean(v);
+      if (master && ctx) master.gain.setTargetAtTime(muted ? 0.0001 : 0.85, ctx.currentTime, 0.08);
+      applyAmbient();
+    },
+    isMuted: () => muted,
+  };
+}
+
+/** 卧室多曲目音乐播放器引擎（4 首不同风格内置编曲 + 支持导入本地 MP3/WAV/OGG 音频，绝不与窗外环境音重复） */
 function createLofiAudioEngine() {
   let ctx = null;
   let masterGain = null;
-  let chordTimer = null;
+  let stepTimer = null;
   let playing = false;
+  let volume = 0.7;
+  let currentIdx = 0;
+  let stepCount = 0;
+  let htmlAudio = null;
 
-  // 温暖柔和的 Maj7 和弦进行频率 (Fmaj7 -> Em7 -> Dm7 -> Cmaj7)
-  const chords = [
-    [174.61, 220.0, 261.63, 329.63],
-    [164.81, 196.0, 246.94, 293.66],
-    [146.83, 174.61, 220.0, 261.63],
-    [130.81, 164.81, 196.0, 246.94],
+  // 用户自定义歌单（public/music/ 下的真实音频，优先排在歌单最前面）
+  const customTracks = [
+    { file: 'Adele - Easy On Me.mp3', title: 'Easy On Me', artist: 'Adele' },
+    { file: 'Adele - Someone Like You.mp3', title: 'Someone Like You', artist: 'Adele' },
+    { file: 'Adele - Love In The Dark.mp3', title: 'Love In The Dark', artist: 'Adele' },
+    { file: 'Adele - Set Fire to the Rain.mp3', title: 'Set Fire to the Rain', artist: 'Adele' },
+    { file: 'cici_ - 小幸运 (催泪版).mp3', title: '小幸运 (催泪版)', artist: 'cici_' },
+    { file: '李雨霏_晚饭 - 睡前别想太多.mp3', title: '睡前别想太多', artist: '李雨霏_晚饭' },
+    { file: '苏艺馨Chency - 时过境迁.mp3', title: '时过境迁', artist: '苏艺馨Chency' },
+    { file: '心馨昕 - 说好的幸福呢 Jason Chen.mp3', title: '说好的幸福呢', artist: '心馨昕 / Jason Chen' },
+    { file: '槑槑MEIMEI乐队 - 我曾诅咒你.mp3', title: '我曾诅咒你', artist: '槑槑MEIMEI乐队' },
+  ].map((t, idx) => ({
+    id: `custom-${idx}`,
+    title: t.title,
+    artist: t.artist,
+    type: 'local',
+    url: encodeURI(`/music/${t.file}`),
+  }));
+
+  const tracks = [
+    ...customTracks,
+    {
+      id: 'sunset-lofi',
+      title: 'Sunset Lo-fi',
+      artist: '落日微醺 · 电钢爵士',
+      type: 'synth',
+      stepMs: 620,
+      wave: 'triangle',
+      chords: [
+        [174.61, 220.0, 261.63, 329.63],
+        [164.81, 196.0, 246.94, 293.66],
+        [146.83, 174.61, 220.0, 261.63],
+        [130.81, 164.81, 196.0, 246.94],
+      ],
+      melody: [523.25, 0, 659.25, 587.33, 493.88, 0, 587.33, 523.25, 440, 0, 523.25, 493.88, 392, 440, 493.88, 0],
+    },
+    {
+      id: 'midnight-piano',
+      title: 'Midnight Piano',
+      artist: '深夜书房 · 慢板钢琴',
+      type: 'synth',
+      stepMs: 780,
+      wave: 'sine',
+      chords: [
+        [130.81, 196.0, 246.94, 293.66],
+        [110.0, 164.81, 220.0, 261.63],
+        [146.83, 220.0, 261.63, 329.63],
+        [123.47, 185.0, 246.94, 293.66],
+      ],
+      melody: [392, 493.88, 587.33, 0, 329.63, 440, 523.25, 0, 440, 523.25, 659.25, 587.33, 493.88, 0, 392, 0],
+    },
+    {
+      id: 'morning-cafe',
+      title: 'Morning Cafe',
+      artist: '清晨咖啡 · 轻快木琴',
+      type: 'synth',
+      stepMs: 480,
+      wave: 'sine',
+      chords: [
+        [196.0, 246.94, 293.66, 369.99],
+        [164.81, 196.0, 246.94, 329.63],
+        [130.81, 164.81, 196.0, 246.94],
+        [146.83, 185.0, 220.0, 293.66],
+      ],
+      melody: [587.33, 739.99, 783.99, 0, 659.25, 587.33, 493.88, 0, 523.25, 659.25, 587.33, 493.88, 587.33, 0, 440, 0],
+    },
+    {
+      id: 'deep-focus',
+      title: 'Deep Focus Pad',
+      artist: '深度专注 · 温暖合成器',
+      type: 'synth',
+      stepMs: 920,
+      wave: 'sine',
+      chords: [
+        [146.83, 220.0, 293.66, 369.99],
+        [130.81, 196.0, 261.63, 329.63],
+        [116.54, 174.61, 233.08, 293.66],
+        [130.81, 196.0, 261.63, 329.63],
+      ],
+      melody: [0, 440, 0, 523.25, 0, 392, 0, 440, 0, 349.23, 0, 440, 0, 392, 0, 0],
+    },
   ];
-  let chordIdx = 0;
 
-  function playChordPad() {
-    if (!ctx || !masterGain || !playing) return;
-    const now = ctx.currentTime;
-    const freqs = chords[chordIdx % chords.length];
-    chordIdx += 1;
-
-    freqs.forEach((f) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(f, now);
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.028, now + 0.9);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
-
-      osc.connect(gain);
-      gain.connect(masterGain);
-      osc.start(now);
-      osc.stop(now + 4.5);
-    });
-  }
-
-  function start() {
-    if (playing) return true;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return false;
+  function ensureSynthCtx() {
     if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
       ctx = new AudioCtx();
       masterGain = ctx.createGain();
-      masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      masterGain.gain.value = volume * 0.85;
       masterGain.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
 
-      // 极轻柔的窗外细雨/暖风低通滤波粉红噪声底
-      const bufferSize = ctx.sampleRate * 2;
-      const noiseBuf = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = noiseBuf.getChannelData(0);
-      let b0 = 0;
-      let b1 = 0;
-      let b2 = 0;
-      for (let i = 0; i < bufferSize; i += 1) {
-        const white = Math.random() * 2 - 1;
-        b0 = 0.99765 * b0 + white * 0.099046;
-        b1 = 0.963 * b1 + white * 0.2965164;
-        b2 = 0.57 * b2 + white * 1.0526913;
-        data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.04;
-      }
-      const noiseSrc = ctx.createBufferSource();
-      noiseSrc.buffer = noiseBuf;
-      noiseSrc.loop = true;
+  function clearSynthTimer() {
+    if (stepTimer) {
+      clearInterval(stepTimer);
+      stepTimer = null;
+    }
+  }
 
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 620;
+  function stopHtmlAudio() {
+    if (htmlAudio) {
+      htmlAudio.pause();
+    }
+  }
 
-      const noiseGain = ctx.createGain();
-      noiseGain.gain.value = 0.22;
+  function playSynthStep() {
+    const tr = tracks[currentIdx];
+    if (!playing || !tr || tr.type !== 'synth' || !ctx || !masterGain) return;
+    const now = ctx.currentTime;
 
-      noiseSrc.connect(filter);
-      filter.connect(noiseGain);
-      noiseGain.connect(masterGain);
-      noiseSrc.start();
+    // 每 4 拍铺一层温暖和弦 Pad
+    if (stepCount % 4 === 0) {
+      const chord = tr.chords[Math.floor(stepCount / 4) % tr.chords.length];
+      chord.forEach((f) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now);
+        const dur = (tr.stepMs * 4) / 1000;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.024, now + 0.35);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.25);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + dur + 0.3);
+      });
     }
 
-    if (ctx.state === 'suspended') ctx.resume();
+    // 柔和旋律音符
+    const note = tr.melody[stepCount % tr.melody.length];
+    if (note > 0) {
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = tr.wave || 'triangle';
+      osc.frequency.setValueAtTime(note, now);
+      filter.type = 'lowpass';
+      filter.frequency.value = 1800;
+      const dur = (tr.stepMs * 1.45) / 1000;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.042, now + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(filter);
+      filter.connect(g);
+      g.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + dur + 0.05);
+    }
+    stepCount += 1;
+  }
+
+  function startCurrent() {
+    clearSynthTimer();
+    stopHtmlAudio();
+    const tr = tracks[currentIdx];
+    if (!tr) return false;
     playing = true;
+    stepCount = 0;
+
+    if (tr.type === 'local') {
+      if (!htmlAudio) {
+        htmlAudio = new Audio();
+        htmlAudio.addEventListener('ended', () => {
+          next();
+        });
+      }
+      htmlAudio.src = tr.url;
+      htmlAudio.volume = volume;
+      htmlAudio.play().catch(() => {});
+      return true;
+    }
+
+    if (!ensureSynthCtx()) {
+      playing = false;
+      return false;
+    }
     masterGain.gain.cancelScheduledValues(ctx.currentTime);
-    masterGain.gain.linearRampToValueAtTime(0.85, ctx.currentTime + 0.6);
-    playChordPad();
-    chordTimer = setInterval(playChordPad, 4000);
+    masterGain.gain.setTargetAtTime(volume * 0.85, ctx.currentTime, 0.12);
+    playSynthStep();
+    stepTimer = setInterval(playSynthStep, tr.stepMs);
     return true;
   }
 
   function stop() {
-    if (!playing || !ctx || !masterGain) return;
     playing = false;
-    clearInterval(chordTimer);
-    chordTimer = null;
-    masterGain.gain.cancelScheduledValues(ctx.currentTime);
-    masterGain.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.45);
+    clearSynthTimer();
+    stopHtmlAudio();
+    if (ctx && masterGain) {
+      masterGain.gain.cancelScheduledValues(ctx.currentTime);
+      masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.12);
+    }
   }
 
-  return {
-    toggle() {
-      if (playing) {
-        stop();
-        return false;
-      }
-      return start();
-    },
-    isPlaying: () => playing,
-  };
+  function toggle() {
+    if (playing) {
+      stop();
+      return false;
+    }
+    return startCurrent();
+  }
+
+  function selectTrack(idx, autoPlay = true) {
+    currentIdx = ((idx % tracks.length) + tracks.length) % tracks.length;
+    if (autoPlay || playing) startCurrent();
+    return getState();
+  }
+
+  function next() {
+    return selectTrack(currentIdx + 1, true);
+  }
+
+  function prev() {
+    return selectTrack(currentIdx - 1, true);
+  }
+
+  function setVolume(v) {
+    volume = THREE.MathUtils.clamp(Number(v) || 0, 0, 1);
+    if (htmlAudio) htmlAudio.volume = volume;
+    if (ctx && masterGain && playing) {
+      masterGain.gain.setTargetAtTime(volume * 0.85, ctx.currentTime, 0.08);
+    }
+  }
+
+  function addLocalFiles(fileList) {
+    const files = Array.from(fileList || []).filter((f) => f.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|flac)$/i.test(f.name));
+    if (!files.length) return getState();
+    const firstNewIdx = tracks.length;
+    files.forEach((file) => {
+      const cleanName = file.name.replace(/\.[^.]+$/, '');
+      tracks.push({
+        id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        title: cleanName,
+        artist: '本地音频',
+        type: 'local',
+        url: URL.createObjectURL(file),
+      });
+    });
+    return selectTrack(firstNewIdx, true);
+  }
+
+  function getState() {
+    return {
+      playing,
+      currentIdx,
+      volume,
+      track: tracks[currentIdx],
+      tracks: tracks.map((t, i) => ({ idx: i, title: t.title, artist: t.artist, type: t.type })),
+    };
+  }
+
+  function getProgress() {
+    const tr = tracks[currentIdx];
+    if (!tr) return { current: 0, duration: 0, ratio: 0 };
+    if (tr.type === 'local' && htmlAudio) {
+      const dur = Number.isFinite(htmlAudio.duration) && htmlAudio.duration > 0 ? htmlAudio.duration : 0;
+      const cur = Number.isFinite(htmlAudio.currentTime) ? htmlAudio.currentTime : 0;
+      return { current: cur, duration: dur, ratio: dur > 0 ? Math.min(1, cur / dur) : 0 };
+    }
+    // 内置合成曲目按 16 拍一个循环周期显示进度
+    const totalSteps = tr.melody ? tr.melody.length : 16;
+    const dur = (totalSteps * (tr.stepMs || 600)) / 1000;
+    const curStep = stepCount % totalSteps;
+    const cur = (curStep * (tr.stepMs || 600)) / 1000;
+    return { current: cur, duration: dur, ratio: dur > 0 ? cur / dur : 0 };
+  }
+
+  function seek(ratio) {
+    const r = THREE.MathUtils.clamp(Number(ratio) || 0, 0, 1);
+    const tr = tracks[currentIdx];
+    if (!tr) return;
+    if (tr.type === 'local' && htmlAudio && Number.isFinite(htmlAudio.duration) && htmlAudio.duration > 0) {
+      htmlAudio.currentTime = r * htmlAudio.duration;
+      return;
+    }
+    const totalSteps = tr.melody ? tr.melody.length : 16;
+    stepCount = Math.floor(r * totalSteps);
+  }
+
+  return { start: startCurrent, stop, toggle, selectTrack, next, prev, setVolume, addLocalFiles, getProgress, seek, getState };
 }
 
 /** 音符图标贴图（用于 HomePod 播放时的飘浮微光音符） */
@@ -1524,7 +2179,9 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
     [0, 0.14, -4.9, 10.0, 0.24, 0.07],
     [-4.9, 0.14, 0, 0.07, 0.24, 10.0],
     [4.9, 0.14, 0, 0.07, 0.24, 10.0],
-    [0, 0.14, 4.9, 10.0, 0.24, 0.07],
+    // 前墙踢脚线在卧室门洞（x ∈ [-0.44, +1.64]）处断开，彻底消除踢脚线横穿门底
+    [-2.72, 0.14, 4.9, 4.56, 0.24, 0.07],
+    [3.32, 0.14, 4.9, 3.36, 0.24, 0.07],
   ].forEach(([x, y, z, w, h, d]) => {
     const b = rbox(w, h, d, 0.02, trimMat);
     b.position.set(x, y, z);
@@ -1557,25 +2214,133 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
   wShelf.position.set(0.02, 2.95, 0);
   wardrobeGroup.add(wBack, wTop, wBot, wSideL, wSideR, wShelf);
 
-  // 内部顶部收纳盒 + 黄铜挂衣杆 + 4 件莫兰迪极简挂衣
-  [-0.52, 0.52].forEach((bz) => {
-    const box = rbox(0.54, 0.42, 0.72, 0.03, new THREE.MeshStandardMaterial({ color: 0xd9c6b0, roughness: 0.88 }));
-    box.position.set(0.02, 3.19, bz);
-    wardrobeGroup.add(box);
+  // 内部顶部亚麻收纳盒（带盖沿与棕色皮质拉手）+ 开门感应暖光灯带 + 黄铜挂衣杆
+  const storageBoxMat = new THREE.MeshStandardMaterial({ color: 0xddd0bf, bumpMap: fabricBump, bumpScale: 0.024, roughness: 0.92 });
+  const leatherStrapMat = new THREE.MeshStandardMaterial({ color: 0x8b5a34, roughness: 0.58 });
+  [-0.54, 0.54].forEach((bz) => {
+    const box = rbox(0.56, 0.36, 0.78, 0.028, storageBoxMat);
+    box.position.set(0.02, 3.16, bz);
+    const lid = rbox(0.59, 0.06, 0.81, 0.02, linenMat);
+    lid.position.set(0.02, 3.35, bz);
+    const strap = rbox(0.025, 0.05, 0.16, 0.008, leatherStrapMat);
+    strap.position.set(-0.27, 3.17, bz);
+    wardrobeGroup.add(box, lid, strap);
   });
-  const closetRod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, wWidth - 0.14, 12), brassMat);
+
+  // 隔板下方隐藏式开门感应暖白灯带 + 内部柔和照明
+  const wardrobeLedMat = new THREE.MeshBasicMaterial({ color: 0xffe4b8, transparent: true, opacity: 0.0 });
+  const wardrobeLedStrip = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.016, wWidth - 0.24), wardrobeLedMat);
+  wardrobeLedStrip.position.set(-0.18, 2.91, 0);
+  const wardrobeLight = new THREE.PointLight(0xffdfa8, 0, 3.6);
+  wardrobeLight.position.set(-0.1, 2.5, 0);
+  wardrobeGroup.add(wardrobeLedStrip, wardrobeLight);
+
+  const closetRod = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, wWidth - 0.14, 14), brassMat);
   closetRod.rotation.x = Math.PI / 2;
-  closetRod.position.set(0.02, 2.68, 0);
+  closetRod.position.set(0.02, 2.72, 0);
   wardrobeGroup.add(closetRod);
 
-  const garmentColors = [0x3d4352, 0xf2ede4, 0x71899c, 0xc78060, 0x526b5c];
-  garmentColors.forEach((col, i) => {
-    const gz = -0.78 + i * 0.39;
-    const hanger = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.008, 6, 12, Math.PI), brassMat);
-    hanger.position.set(0.02, 2.66, gz);
-    const garment = rbox(0.46, 1.18 + (i % 2) * 0.18, 0.14, 0.05, new THREE.MeshStandardMaterial({ color: col, bumpMap: fabricBump, bumpScale: 0.02, roughness: 0.88 }));
-    garment.position.set(0.02, 2.02 - (i % 2) * 0.08, gz);
-    wardrobeGroup.add(hanger, garment);
+  // 4 件精细简约日常挂衣（金属钩 + 原木斜肩衣架 + 溜肩衣身 + 垂袖 + 领口细节）
+  const garmentSpecs = [
+    { z: -0.72, color: 0xf4efe6, len: 1.04, type: 'shirt', tilt: 0.03 },    // 奶白翻领衬衫
+    { z: -0.26, color: 0x454b58, len: 1.08, type: 'hoodie', tilt: -0.02 },  // 深灰极简卫衣
+    { z: 0.22, color: 0xd2c0a8, len: 1.02, type: 'knit', tilt: 0.025 },     // 燕麦针织开衫
+    { z: 0.7, color: 0x2c3340, len: 1.24, type: 'coat', tilt: -0.02 },      // 炭黑极简外套
+  ];
+  garmentSpecs.forEach(({ z, color, len, type, tilt }) => {
+    const gUnit = new THREE.Group();
+    gUnit.position.set(0.02, 2.72, z);
+    gUnit.rotation.x = tilt;
+
+    // 黄铜挂钩 + 原木斜肩三角衣架
+    const hook = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.006, 8, 16, Math.PI * 1.25), brassMat);
+    hook.rotation.y = Math.PI / 2;
+    hook.position.set(0, -0.02, 0);
+    const armL = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.28, 8), oakMat));
+    armL.rotation.z = 1.15;
+    armL.position.set(-0.12, -0.11, 0);
+    const armR = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.28, 8), oakMat));
+    armR.rotation.z = -1.15;
+    armR.position.set(0.12, -0.11, 0);
+    const bar = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.44, 8), oakMat));
+    bar.rotation.z = Math.PI / 2;
+    bar.position.set(0, -0.18, 0);
+    gUnit.add(hook, armL, armR, bar);
+
+    const clothMat = new THREE.MeshPhysicalMaterial({
+      color,
+      bumpMap: fabricBump,
+      bumpScale: 0.024,
+      roughness: 0.9,
+      sheen: 0.45,
+      sheenRoughness: 0.82,
+    });
+
+    // 溜肩圆润衣身（上窄下略垂，带柔和褶皱质感）
+    const shoulder = shadowed(new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.36, 8, 14), clothMat));
+    shoulder.rotation.z = Math.PI / 2;
+    shoulder.scale.set(1, 1, 0.85);
+    shoulder.position.set(0, -0.19, 0);
+
+    const torso = shadowed(new THREE.Mesh(createSculptedSoftGeometry(0.44, len, 0.11, 0.02, 0.012), clothMat));
+    torso.position.set(0, -0.22 - len * 0.5, 0);
+
+    // 左右自然垂落衣袖（紧贴衣身两侧，层次感强）
+    [-0.23, 0.23].forEach((sx) => {
+      const sleeve = shadowed(new THREE.Mesh(new THREE.CapsuleGeometry(0.044, len * 0.62, 6, 12), clothMat));
+      sleeve.position.set(sx, -0.22 - len * 0.34, 0.01);
+      sleeve.rotation.z = sx > 0 ? 0.06 : -0.06;
+      gUnit.add(sleeve);
+    });
+
+    // 领口 / 门襟 / 连帽精致小细节
+    if (type === 'shirt' || type === 'coat') {
+      const lapelL = rbox(0.065, 0.18, 0.125, 0.01, clothMat);
+      lapelL.position.set(-0.045, -0.22, 0);
+      lapelL.rotation.z = 0.24;
+      const lapelR = rbox(0.065, 0.18, 0.125, 0.01, clothMat);
+      lapelR.position.set(0.045, -0.22, 0);
+      lapelR.rotation.z = -0.24;
+      gUnit.add(lapelL, lapelR);
+    } else if (type === 'hoodie') {
+      const hood = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 12), clothMat));
+      hood.scale.set(1.05, 0.85, 0.9);
+      hood.position.set(0, -0.15, 0.04);
+      gUnit.add(hood);
+    }
+    gUnit.add(shoulder, torso);
+    wardrobeGroup.add(gUnit);
+  });
+
+  // 衣柜底层：左叠放 3 件圆润莫兰迪针织衫 + 右一双极简小白鞋
+  const foldedColors = [0x8b9dad, 0xe8dfd2, 0xb8967c];
+  foldedColors.forEach((fc, idx) => {
+    const folded = shadowed(
+      new THREE.Mesh(
+        createSculptedSoftGeometry(0.46, 0.11, 0.56, 0.022, 0.008),
+        new THREE.MeshStandardMaterial({ color: fc, bumpMap: fabricBump, bumpScale: 0.025, roughness: 0.93 })
+      )
+    );
+    folded.position.set(0.02, 0.16 + idx * 0.115, -0.56);
+    folded.rotation.y = (idx - 1) * 0.05;
+    wardrobeGroup.add(folded);
+  });
+
+  const sneakerSoleMat = new THREE.MeshStandardMaterial({ color: 0xf7f5f0, roughness: 0.55 });
+  const sneakerUpperMat = new THREE.MeshStandardMaterial({ color: 0xebe6dc, roughness: 0.78 });
+  [0.36, 0.62].forEach((sz, idx) => {
+    const shoe = new THREE.Group();
+    shoe.position.set(-0.02, 0.1, sz);
+    shoe.rotation.y = idx === 0 ? -0.1 : 0.08;
+    const sole = rbox(0.42, 0.045, 0.16, 0.015, sneakerSoleMat);
+    sole.position.y = 0.022;
+    const upper = rbox(0.32, 0.095, 0.145, 0.04, sneakerUpperMat);
+    upper.position.set(0.03, 0.08, 0);
+    const toe = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.072, 12, 10), sneakerUpperMat));
+    toe.scale.set(1.25, 0.65, 1.0);
+    toe.position.set(-0.13, 0.068, 0);
+    shoe.add(sole, upper, toe);
+    wardrobeGroup.add(shoe);
   });
 
   // 左右两扇可绕铰链向外打开的柜门
@@ -1625,34 +2390,138 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
   mark(mirrorGroup, 'toggle-mirror', '点击穿衣镜 · 点亮隐藏座右铭');
 
   // =========================================================================
-  // 前墙活页原木卧室门（点击向内推开，门后透出温暖走廊柔光）
+  // 前墙精致原木卧室门（双层精装门套 + 长虹玻璃窄窗 + 立体凹框门芯 + 黄铜合页与 L 型执手 + 真实走廊透视景）
   // =========================================================================
   const roomDoorGroup = new THREE.Group();
   roomDoorGroup.position.set(0.6, 0, 4.88);
-  const doorFrameTop = rbox(1.94, 0.14, 0.18, 0.02, trimMat);
-  doorFrameTop.position.set(0, 3.6, 0);
-  [-0.92, 0.92].forEach((dx) => {
-    const post = rbox(0.12, 3.62, 0.18, 0.02, trimMat);
-    post.position.set(dx, 1.81, 0);
-    roomDoorGroup.add(post);
-  });
-  // 门后柔和温暖走廊光幕
-  const hallwayMat = new THREE.MeshBasicMaterial({ color: 0xffd29d, transparent: true, opacity: 0.0 });
-  const hallwayBackdrop = new THREE.Mesh(new THREE.PlaneGeometry(1.72, 3.52), hallwayMat);
-  hallwayBackdrop.rotation.y = Math.PI;
-  hallwayBackdrop.position.set(0, 1.78, 0.02);
-  const hallwayLight = new THREE.PointLight(0xffcf94, 0, 5.5);
-  hallwayLight.position.set(0, 2.2, -0.45);
 
-  // 绕右侧门轴向室内平滑推开的门板
+  // 1) 双层阶梯式精装门套（外宽线条 + 内凹止口门框 + 底部拉丝黄铜门槛压条）
+  const doorOuterTop = rbox(2.08, 0.16, 0.14, 0.02, trimMat);
+  doorOuterTop.position.set(0, 3.64, -0.02);
+  const doorInnerTop = rbox(1.86, 0.08, 0.2, 0.015, walnutMat);
+  doorInnerTop.position.set(0, 3.55, 0.01);
+  [-0.98, 0.98].forEach((dx) => {
+    const outerPost = rbox(0.14, 3.7, 0.14, 0.02, trimMat);
+    outerPost.position.set(dx, 1.85, -0.02);
+    const innerJamb = rbox(0.06, 3.56, 0.2, 0.012, walnutMat);
+    innerJamb.position.set(dx - Math.sign(dx) * 0.08, 1.78, 0.01);
+    roomDoorGroup.add(outerPost, innerJamb);
+  });
+  const threshold = rbox(1.86, 0.024, 0.18, 0.008, brassMat);
+  threshold.position.set(0, 0.028, 0);
+  // 地面小巧黄铜防撞门吸（位于门轴侧内地板上）
+  const doorStop = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.042, 0.09, 16), brassMat));
+  doorStop.position.set(0.95, 0.06, -0.35);
+
+  // 2) 门后真实走廊透视暖景（含挂画、边几、地板透视与暖光照入卧室）
+  const hallwayTex = createHallwayViewTexture();
+  const hallwayMat = new THREE.MeshBasicMaterial({ map: hallwayTex, transparent: true, opacity: 0.0 });
+  const hallwayBackdrop = new THREE.Mesh(new THREE.PlaneGeometry(1.74, 3.5), hallwayMat);
+  hallwayBackdrop.rotation.y = Math.PI;
+  hallwayBackdrop.position.set(0, 1.77, 0.02);
+  const hallwayLight = new THREE.PointLight(0xffcf94, 0, 6.2);
+  hallwayLight.position.set(0, 2.25, -0.5);
+
+  // 3) 绕右侧门轴向室内平滑推开的精致原木门扇
   const roomDoorPivot = new THREE.Group();
-  roomDoorPivot.position.set(0.86, 0, -0.02);
-  const doorLeaf = rbox(1.72, 3.52, 0.08, 0.02, oakMat);
-  doorLeaf.position.set(-0.86, 1.78, 0);
-  const doorKnob = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.065, 16, 16), brassMat));
-  doorKnob.position.set(-1.54, 1.68, -0.08);
-  roomDoorPivot.add(doorLeaf, doorKnob);
-  roomDoorGroup.add(doorFrameTop, hallwayBackdrop, hallwayLight, roomDoorPivot);
+  roomDoorPivot.position.set(0.86, 0, -0.03);
+
+  const doorPanelRecessMat = new THREE.MeshStandardMaterial({
+    map: createWoodTexture('#b88456', '#7c4e28'),
+    roughness: 0.5,
+    metalness: 0.05,
+  });
+  const flutedGlassTex = createFlutedGlassTexture();
+  const doorGlassMat = new THREE.MeshPhysicalMaterial({
+    map: flutedGlassTex,
+    color: 0xfff4e2,
+    emissive: 0xffc688,
+    emissiveIntensity: 0.26,
+    roughness: 0.24,
+    metalness: 0.04,
+    clearcoat: 0.7,
+  });
+
+  // 门扇主体结构（底边留出 4.5cm 真实门缝高于门槛与地毯，零刮擦）
+  const doorCore = rbox(1.72, 3.46, 0.072, 0.016, oakMat);
+  doorCore.position.set(-0.86, 1.795, 0);
+
+  // 用 4 条真实立体凸起木框条围出真正内凹的 Shaker 门芯（彻底告别实心块互穿或遮挡）
+  const addRecessedFrame = (cx, cy, w, h, border = 0.07, frameDepth = 0.098, mat = walnutMat) => {
+    const topBar = rbox(w, border, frameDepth, 0.008, mat);
+    topBar.position.set(cx, cy + (h - border) * 0.5, 0);
+    const botBar = rbox(w, border, frameDepth, 0.008, mat);
+    botBar.position.set(cx, cy - (h - border) * 0.5, 0);
+    const leftBar = rbox(border, h - border * 2, frameDepth, 0.008, mat);
+    leftBar.position.set(cx - (w - border) * 0.5, cy, 0);
+    const rightBar = rbox(border, h - border * 2, frameDepth, 0.008, mat);
+    rightBar.position.set(cx + (w - border) * 0.5, cy, 0);
+    const recessPanel = rbox(w - border * 2 + 0.01, h - border * 2 + 0.01, 0.08, 0.006, doorPanelRecessMat);
+    recessPanel.position.set(cx, cy, 0);
+    roomDoorPivot.add(topBar, botBar, leftBar, rightBar, recessPanel);
+  };
+  addRecessedFrame(-0.86, 0.88, 1.28, 1.22, 0.075, 0.098, walnutMat);
+  addRecessedFrame(-0.86, 2.47, 1.28, 1.46, 0.075, 0.098, walnutMat);
+
+  // 上半部竖向长虹磨砂透光玻璃窄窗（四边细黑框围住长虹玻璃，透出柔和光感）
+  const gw = 0.36;
+  const gh = 1.14;
+  const gb = 0.032;
+  const gTop = rbox(gw, gb, 0.104, 0.006, blackAlumMat);
+  gTop.position.set(-0.86, 2.47 + (gh - gb) * 0.5, 0);
+  const gBot = rbox(gw, gb, 0.104, 0.006, blackAlumMat);
+  gBot.position.set(-0.86, 2.47 - (gh - gb) * 0.5, 0);
+  const gLeft = rbox(gb, gh - gb * 2, 0.104, 0.006, blackAlumMat);
+  gLeft.position.set(-0.86 - (gw - gb) * 0.5, 2.47, 0);
+  const gRight = rbox(gb, gh - gb * 2, 0.104, 0.006, blackAlumMat);
+  gRight.position.set(-0.86 + (gw - gb) * 0.5, 2.47, 0);
+  const glassPane = new THREE.Mesh(new THREE.BoxGeometry(gw - gb * 2 + 0.008, gh - gb * 2 + 0.008, 0.09), doorGlassMat);
+  glassPane.position.set(-0.86, 2.47, 0);
+  roomDoorPivot.add(gTop, gBot, gLeft, gRight, glassPane);
+
+  // 门扇上下横向极细黄铜装饰嵌线
+  [1.6, 3.3].forEach((by) => {
+    const brassInlay = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.012, 0.078), brassMat);
+    brassInlay.position.set(-0.86, by, 0);
+    roomDoorPivot.add(brassInlay);
+  });
+
+  // 3 枚拉丝黄铜门轴合页（上、中、下真实位置）
+  [0.52, 1.78, 3.06].forEach((hy) => {
+    const hinge = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.14, 12), brassMat));
+    hinge.position.set(-0.005, hy, -0.042);
+    roomDoorPivot.add(hinge);
+  });
+
+  // 真实 L 型杠杆门把手 + 圆形锁座 + 下方独立反锁旋钮（开门瞬间带下压回弹动画）
+  const handleBase = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.058, 0.018, 22), brassMat));
+  handleBase.rotation.x = Math.PI / 2;
+  handleBase.position.set(-1.54, 1.66, -0.045);
+
+  const doorHandlePivot = new THREE.Group();
+  doorHandlePivot.position.set(-1.54, 1.66, -0.055);
+  const handleStem = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.075, 14), brassMat));
+  handleStem.rotation.x = Math.PI / 2;
+  handleStem.position.z = -0.036;
+  const handleLever = rbox(0.24, 0.032, 0.022, 0.01, brassMat);
+  handleLever.position.set(0.105, 0, -0.072);
+  doorHandlePivot.add(handleStem, handleLever);
+
+  // 下方圆形钥匙锁孔 / 反锁旋钮座
+  const lockRosette = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.044, 0.016, 20), brassMat));
+  lockRosette.rotation.x = Math.PI / 2;
+  lockRosette.position.set(-1.54, 1.48, -0.045);
+  const lockThumb = rbox(0.018, 0.052, 0.026, 0.006, blackAlumMat);
+  lockThumb.position.set(-1.54, 1.48, -0.06);
+
+  roomDoorPivot.add(
+    doorCore,
+    handleBase,
+    doorHandlePivot,
+    lockRosette,
+    lockThumb
+  );
+  roomDoorGroup.add(doorOuterTop, doorInnerTop, threshold, doorStop, hallwayBackdrop, hallwayLight, roomDoorPivot);
   mark(roomDoorGroup, 'toggle-door', '推开卧室门 · 看看门外走廊');
 
   // 卧室门左侧墙面：3D 智能卧室主灯开关面板（带拨片倾斜与微光指示灯）
@@ -1710,7 +2579,7 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
     world.add(f, art);
   });
   vinylCabinet.add(vcBody, turntableBase, vinylDisc, vinylLabel, toneArm);
-  world.add(vinylCabinet);
+  mark(vinylCabinet, 'open-music-player', '复古黑胶唱机 · 打开卧室音乐播放器');
 
   // 右前角（穿衣镜与黑胶柜之间）：原木落地衣帽架 + 编织收纳篮（彻底避开床侧，动线自然零穿模）
   const coatRack = new THREE.Group();
@@ -1962,13 +2831,14 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
   // =========================================================================
   const rug = shadowed(
     new THREE.Mesh(
-      new THREE.BoxGeometry(5.8, 0.045, 5.2),
+      new THREE.BoxGeometry(5.0, 0.04, 4.0),
       new THREE.MeshStandardMaterial({ map: createRugTexture(), bumpMap: fabricBump, bumpScale: 0.025, roughness: 0.96 })
     ),
     false,
     true
   );
-  rug.position.set(-0.95, 0.04, 2.05);
+  // 留出门扇向内推开的回转净空（z <= 3.55），绝不与推开的门底穿模
+  rug.position.set(-1.35, 0.035, 1.55);
   world.add(rug);
 
   // 精细轻奢双人软包床（胡桃木环抱耳翼床头 + 9 道竖条饱满软包 + 菱形绗缝床垫 + 严格分层无穿模垂落被褥与多层软枕）
@@ -2737,7 +3607,7 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
   spoonBowl.scale.set(1.3, 0.35, 0.85);
   spoonBowl.position.set(-0.02, 0.052, 0.21);
   coffeeGroup.add(spoonHandle, spoonBowl);
-  const hasContactInfo = Boolean(PROFILE.contact?.email || PROFILE.contact?.wechat || PROFILE.contact?.socials?.length);
+  const hasContactInfo = Boolean(PROFILE.contact?.emails?.length || PROFILE.contact?.wechat || PROFILE.contact?.socials?.length);
   mark(coffeeGroup, 'contact', hasContactInfo ? '联系我 · 喝杯咖啡' : '热拿铁 · 休息一下');
 
   // ⑤ AirPods Max 耳机架（点击 → 直达能力矩阵）
@@ -2910,6 +3780,10 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
   // =========================================================================
   // 氛围切换（清晨 / 正午 / 落日 / 深夜）+ 卧室主灯定时自动开关 & 人为覆盖
   // =========================================================================
+  const roomSfx = createRoomSfxEngine();
+  // 首次点击页面任意位置时自动解锁 Web Audio 并柔和淡入窗外极轻微风
+  window.addEventListener('pointerdown', () => roomSfx.unlock(), { once: true, passive: true });
+
   let currentMood = inferMoodByTime();
   let mainLightOn = shouldMainLightBeOnByTime();
   let mainLightManual = false; // 一旦人为拨动开关，则不再被自动时间规则覆盖
@@ -2979,6 +3853,7 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
       // 手动开/关卧室主灯时同步联动落地灯与蘑菇灯，体验最直观
       floorLampOn = mainLightOn;
       nightstandOn = mainLightOn;
+      roomSfx.play('switch', { on: mainLightOn });
     }
     applyRoomLights();
     onLightChange?.({ on: mainLightOn, manual: mainLightManual });
@@ -3021,8 +3896,12 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
 
     applyRoomLights();
     applyCurtainLightFactor();
+    roomSfx.setAmbient(curtainProgress, mood);
     screen.draw(clock.elapsedTime, hovered === monitor, mood);
-    if (notify) onMoodChange?.(mood);
+    if (notify) {
+      roomSfx.play('mood', { mood });
+      onMoodChange?.(mood);
+    }
   }
 
   // 每分钟检查一次真实时间：若用户未人为干涉开关，则严格按 7-8 点 & 17-23 点自动开关主灯
@@ -3101,6 +3980,7 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
   ];
 
   let isRoomDoorOpen = false;
+  let doorHandlePress = 0;
   let isMirrorLit = false;
   let bedBounce = 0;
   let bedQuoteIdx = 0;
@@ -3126,6 +4006,7 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
     if (tgt === 'toggle-nightstand') {
       nightstandOn = !nightstandOn;
       applyRoomLights();
+      roomSfx.play('switch', { on: nightstandOn });
       onEasterEgg?.({
         type: 'nightstand',
         message: nightstandOn ? '🛋️ 已点亮床头蘑菇小夜灯' : '🛋️ 已关闭床头蘑菇小夜灯',
@@ -3134,6 +4015,7 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
     }
     if (tgt === 'spin-chair') {
       chairSpinVel = Math.min(chairSpinVel + 10.5, 22);
+      roomSfx.play('chair');
       const quote = chairQuotes[chairQuoteIdx % chairQuotes.length];
       chairQuoteIdx += 1;
       onEasterEgg?.({ type: 'chair', message: quote });
@@ -3143,25 +4025,29 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
       floorLampOn = !floorLampOn;
       pullBounce = 1.0;
       applyRoomLights();
+      roomSfx.play('switch', { on: floorLampOn });
       onEasterEgg?.({ type: 'lamp', on: floorLampOn, message: floorLampOn ? '💡 已点亮角落落地灯' : '💡 已拉线关闭角落落地灯' });
       return;
     }
-    if (tgt === 'toggle-music') {
-      isMusicPlaying = lofiAudio.toggle();
+    if (tgt === 'toggle-music' || tgt === 'open-music-player') {
+      if (tgt === 'toggle-music' && !isMusicPlaying) {
+        isMusicPlaying = lofiAudio.toggle();
+      }
       onEasterEgg?.({
-        type: 'music',
-        playing: isMusicPlaying,
-        message: isMusicPlaying ? '🎵 HomePod 已开启治愈 Lo-fi 氛围音（再点关闭）' : '🔇 HomePod 已静音',
+        type: 'music-player',
+        state: lofiAudio.getState(),
       });
       return;
     }
     if (tgt === 'toggle-macbook') {
       isMacbookOpen = !isMacbookOpen;
+      roomSfx.play('macbook', { open: isMacbookOpen });
       onEasterEgg?.({ type: 'macbook', open: isMacbookOpen });
       return;
     }
     if (tgt === 'toggle-wardrobe') {
       isWardrobeOpen = !isWardrobeOpen;
+      roomSfx.play('wardrobe', { open: isWardrobeOpen });
       const q = wardrobeQuotes[wardrobeQuoteIdx % wardrobeQuotes.length];
       if (isWardrobeOpen) wardrobeQuoteIdx += 1;
       onEasterEgg?.({ type: 'wardrobe', message: isWardrobeOpen ? q : '🚪 已合上极简衣柜' });
@@ -3169,14 +4055,17 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
     }
     if (tgt === 'toggle-door') {
       isRoomDoorOpen = !isRoomDoorOpen;
+      doorHandlePress = 1.0;
+      roomSfx.play('door', { open: isRoomDoorOpen });
       onEasterEgg?.({
         type: 'door',
-        message: isRoomDoorOpen ? '🚪 欢迎推门走进我的 AI 产品工作室！' : '🚪 已轻轻关上卧室门，保持专注',
+        message: isRoomDoorOpen ? '🚪 压下门把手推开卧室门，走廊暖光透进来啦' : '🚪 已轻轻关上卧室门，保持专注',
       });
       return;
     }
     if (tgt === 'toggle-mirror') {
       isMirrorLit = !isMirrorLit;
+      roomSfx.play('mirror', { on: isMirrorLit });
       onEasterEgg?.({
         type: 'mirror',
         message: isMirrorLit ? '✨ 镜面座右铭已点亮：Stay Curious · Ship AI That Matters.' : '✨ 已熄灭镜面座右铭',
@@ -3185,17 +4074,19 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
     }
     if (tgt === 'toggle-curtains') {
       isCurtainClosed = !isCurtainClosed;
+      roomSfx.play('curtain', { closed: isCurtainClosed });
       // 给一个轻微的初始拉动冲击，让布料下摆立刻带出飘动惯性
       curtainSwayVel += isCurtainClosed ? 3.2 : -3.2;
       onEasterEgg?.({
         type: 'curtains',
         closed: isCurtainClosed,
-        message: isCurtainClosed ? '🪟 已拉上亚麻窗帘，光线变得更柔和啦' : '🪟 已拉开亚麻窗帘，让阳光洒进房间',
+        message: isCurtainClosed ? '🪟 已拉上亚麻窗帘，光线与窗外风声都变得更柔和啦' : '🪟 已拉开亚麻窗帘，让阳光和微风洒进房间',
       });
       return;
     }
     if (tgt === 'pat-bed') {
       bedBounce = 1.0;
+      roomSfx.play('bed');
       const q = bedQuotes[bedQuoteIdx % bedQuotes.length];
       bedQuoteIdx += 1;
       onEasterEgg?.({ type: 'bed', message: q });
@@ -3387,17 +4278,27 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
     dustPoints.rotation.y += dt * 0.02;
     dustPoints.position.y = Math.sin(t * 0.55) * 0.07;
 
-    // ⑤ 衣柜双开门平滑开合
+    // ⑤ 衣柜双开门平滑开合 + 开门感应暖白灯带渐亮
     const targetWardrobeAngle = isWardrobeOpen ? 1.32 : 0;
     wDoorLeftPivot.rotation.y += (-targetWardrobeAngle - wDoorLeftPivot.rotation.y) * Math.min(1, dt * 7);
     wDoorRightPivot.rotation.y += (targetWardrobeAngle - wDoorRightPivot.rotation.y) * Math.min(1, dt * 7);
+    const targetClosetGlow = isWardrobeOpen ? 0.95 : 0;
+    wardrobeLedMat.opacity += (targetClosetGlow - wardrobeLedMat.opacity) * Math.min(1, dt * 6);
+    const targetClosetLight = isWardrobeOpen ? 2.2 : 0;
+    wardrobeLight.intensity += (targetClosetLight - wardrobeLight.intensity) * Math.min(1, dt * 6);
 
-    // ⑥ 原木卧室门平滑向内推开 & 走廊暖光透入
-    const targetRoomDoorAngle = isRoomDoorOpen ? 0.72 : 0;
+    // ⑥ 原木卧室门平滑向内推开 & 门把手下压回弹 & 走廊暖景透入
+    if (doorHandlePress > 0.01) {
+      doorHandlePress *= Math.exp(-dt * 5.2);
+      doorHandlePivot.rotation.z = -Math.sin(doorHandlePress * Math.PI) * 0.42;
+    } else {
+      doorHandlePivot.rotation.z = 0;
+    }
+    const targetRoomDoorAngle = isRoomDoorOpen ? 0.78 : 0;
     roomDoorPivot.rotation.y += (targetRoomDoorAngle - roomDoorPivot.rotation.y) * Math.min(1, dt * 6);
-    const targetHallwayOpacity = isRoomDoorOpen ? 0.92 : 0.0;
+    const targetHallwayOpacity = isRoomDoorOpen ? 0.98 : 0.0;
     hallwayMat.opacity += (targetHallwayOpacity - hallwayMat.opacity) * Math.min(1, dt * 6);
-    const targetHallwayLight = isRoomDoorOpen ? 2.6 : 0.0;
+    const targetHallwayLight = isRoomDoorOpen ? 2.8 : 0.0;
     hallwayLight.intensity += (targetHallwayLight - hallwayLight.intensity) * Math.min(1, dt * 6);
 
     // ⑦ 穿衣镜隐藏发光座右铭淡入淡出
@@ -3460,6 +4361,7 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
     }
     if (Math.abs(curtainVel) > 0.001) {
       applyCurtainLightFactor();
+      roomSfx.setAmbient(curtainProgress, currentMood);
       leftCurtainGeo.computeBoundingSphere();
       rightCurtainGeo.computeBoundingSphere();
     }
@@ -3476,7 +4378,8 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
         g === roomDoorGroup ||
         g === mirrorGroup ||
         g === bedGroup ||
-        g === wallSwitchGroup
+        g === wallSwitchGroup ||
+        g === vinylCabinet
       ) return;
       const sc = g.userData.baseScale * (g === hovered ? 1.05 : 1.0);
       targetScaleVec.set(sc, sc, sc);
@@ -3500,5 +4403,38 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
     setMacbookOpen,
     zoomToMonitor,
     zoomOut,
+    playSfx: roomSfx.play,
+    setMuted: roomSfx.setMuted,
+    isMuted: roomSfx.isMuted,
+    music: {
+      toggle: () => {
+        isMusicPlaying = lofiAudio.toggle();
+        return lofiAudio.getState();
+      },
+      selectTrack: (idx) => {
+        const st = lofiAudio.selectTrack(idx, true);
+        isMusicPlaying = st.playing;
+        return st;
+      },
+      next: () => {
+        const st = lofiAudio.next();
+        isMusicPlaying = st.playing;
+        return st;
+      },
+      prev: () => {
+        const st = lofiAudio.prev();
+        isMusicPlaying = st.playing;
+        return st;
+      },
+      setVolume: (v) => lofiAudio.setVolume(v),
+      addLocalFiles: (files) => {
+        const st = lofiAudio.addLocalFiles(files);
+        isMusicPlaying = st.playing;
+        return st;
+      },
+      getProgress: () => lofiAudio.getProgress(),
+      seek: (ratio) => lofiAudio.seek(ratio),
+      getState: () => lofiAudio.getState(),
+    },
   };
 }

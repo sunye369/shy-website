@@ -34,26 +34,50 @@
         id="main-light-btn"
         title="卧室主灯（07:00-08:00 与 17:00-23:00 自动开启，点击可手动接管）"
       >💡 主灯</button>
+      <button
+        type="button"
+        class="mood-btn music-btn"
+        id="music-toggle-btn"
+        title="打开卧室音响 / 音乐播放器（支持切歌与导入本地音频）"
+      >🎵 音乐</button>
+      <button
+        type="button"
+        class="mood-btn sfx-btn"
+        id="sfx-mute-btn"
+        aria-label="开启或静音环境与交互音效"
+        title="切换房间交互音效与窗外微风（点击静音）"
+      >🔊</button>
     </div>
     <nav class="dock glass" id="dock" aria-label="快捷联系"></nav>
 
-    <!-- 电脑内 iOS 液态玻璃操作系统（点击 3D 显示器镜头推入后呈现） -->
+    <!-- 电脑内 macOS 极简 Bento 工作台（点击 3D 显示器镜头推入后呈现） -->
     <section class="computer" id="computer" hidden aria-label="电脑桌面系统">
       <div class="computer__bar">
-        <button class="os-exit glass" id="os-exit-btn" type="button">← 返回办公桌</button>
-        <span class="computer__title">shy · AI PM OS</span>
-        <span class="computer__clock" id="os-clock"></span>
+        <div class="computer__bar-left">
+          <button class="os-exit" id="os-exit-btn" type="button">← 返回办公桌</button>
+          <span class="computer__title">shy · Studio</span>
+        </div>
+        <div class="computer__bar-right">
+          <span class="computer__status" id="os-status"></span>
+          <span class="computer__clock" id="os-clock"></span>
+        </div>
       </div>
 
-      <!-- 电脑主桌面：6 个程序图标 -->
+      <!-- 电脑主桌面：Bento 液态玻璃工作台 + 底部悬浮 macOS Dock -->
       <div class="os-home" id="os-home"></div>
 
-      <!-- 电脑内打开的二级 / 三级 App 视图 -->
+      <!-- 电脑内打开的 macOS 风格应用窗口（侧边栏 + 杂志排版详情） -->
       <div class="app" id="app" hidden></div>
+
+      <!-- 电脑底部悬浮 macOS Dock -->
+      <nav class="os-dock" id="os-dock" aria-label="桌面程序坞"></nav>
     </section>
 
     <!-- MacBook Pro 滑出时展示的液态玻璃「AI 工具箱」轻浮层 -->
     <aside class="toolbox glass" id="toolbox-card" hidden aria-label="我的 AI 工具箱"></aside>
+
+    <!-- 卧室音响 / 复古黑胶音乐播放器轻浮层 -->
+    <aside class="music-player glass" id="music-player" hidden aria-label="卧室音乐播放器"></aside>
 
     <div class="scene-tip glass" id="scene-tip" hidden></div>
     <div class="toast glass" id="toast" hidden></div>
