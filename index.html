@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#6a7cff" />
+    <title>shy · AI 产品经理</title>
+    <meta name="description" content="shy 的 AI 产品经理作品集，收录 CatPal、两个业务 Agent，以及 Unity 和 UE5 游戏原型。" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body data-mood="sunset">
+    <div class="wallpaper" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="stage" id="stage"><canvas id="scene"></canvas></div>
+
+    <!-- 外部主界面：左上角可折叠极简灵动胶囊，把大视野留给 3D 温馨卧室 -->
+    <main class="home" id="home"></main>
+
+    <!-- 底部氛围切换胶囊与快捷联系 Dock -->
+    <div class="mood-bar glass" id="mood-bar" role="group" aria-label="切换卧室光影氛围与主灯">
+      <button type="button" class="mood-btn" data-mood="morning">☀ 清晨</button>
+      <button type="button" class="mood-btn" data-mood="noon">🌤 正午</button>
+      <button type="button" class="mood-btn" data-mood="sunset">🌇 落日</button>
+      <button type="button" class="mood-btn" data-mood="night">🌙 深夜</button>
+      <button type="button" class="mood-btn now-btn" id="now-mood-btn" title="回到当前真实时间对应的天色与自动灯光">🕒 此刻</button>
+      <span class="mood-sep" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="mood-btn light-btn"
+        id="main-light-btn"
+        title="卧室主灯（07:00-08:00 与 17:00-23:00 自动开启，点击可手动接管）"
+      >💡 主灯</button>
+    </div>
+    <nav class="dock glass" id="dock" aria-label="快捷联系"></nav>
+
+    <!-- 电脑内 iOS 液态玻璃操作系统（点击 3D 显示器镜头推入后呈现） -->
+    <section class="computer" id="computer" hidden aria-label="电脑桌面系统">
+      <div class="computer__bar">
+        <button class="os-exit glass" id="os-exit-btn" type="button">← 返回办公桌</button>
+        <span class="computer__title">shy · AI PM OS</span>
+        <span class="computer__clock" id="os-clock"></span>
+      </div>
+
+      <!-- 电脑主桌面：6 个程序图标 -->
+      <div class="os-home" id="os-home"></div>
+
+      <!-- 电脑内打开的二级 / 三级 App 视图 -->
+      <div class="app" id="app" hidden></div>
+    </section>
+
+    <!-- MacBook Pro 滑出时展示的液态玻璃「AI 工具箱」轻浮层 -->
+    <aside class="toolbox glass" id="toolbox-card" hidden aria-label="我的 AI 工具箱"></aside>
+
+    <div class="scene-tip glass" id="scene-tip" hidden></div>
+    <div class="toast glass" id="toast" hidden></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
