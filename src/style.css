@@ -87,7 +87,16 @@ body.in-computer .stage { filter: blur(30px) saturate(1.22) brightness(0.9); }
 .home { position: fixed; z-index: 3; left: 28px; top: 22px; width: fit-content; max-width: min(410px, calc(100vw - 56px)); display: flex; flex-direction: column; gap: 10px; pointer-events: none; transition: transform .5s var(--ease), opacity .35s; }
 .home > * { pointer-events: auto; }
 body.in-computer .home { transform: translateX(-24px) scale(.94); opacity: 0; pointer-events: none; }
-.homedate { color: #fff; font-weight: 600; font-size: 14.5px; letter-spacing: .01em; font-variant-numeric: tabular-nums; text-shadow: 0 1px 10px rgba(0, 0, 0, .35); padding-left: 8px; pointer-events: none; }
+.home__toprow { display: flex; align-items: center; gap: 10px; }
+.home__back {
+  padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: #fff;
+  background: linear-gradient(145deg, rgba(24, 22, 38, 0.56), rgba(18, 16, 30, 0.38));
+  white-space: nowrap; transition: transform .2s var(--ease), background .2s;
+}
+.home__back:hover { transform: translateY(-1px); background: rgba(34, 30, 52, 0.72); }
+.homedate { color: #fff; font-weight: 600; font-size: 14px; letter-spacing: .01em; font-variant-numeric: tabular-nums; text-shadow: 0 1px 10px rgba(0, 0, 0, .35); padding-left: 2px; pointer-events: none; }
+.widget__link { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.88); padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); }
+.widget__link:hover { background: rgba(255, 255, 255, 0.24); color: #fff; }
 
 .widget {
   padding: 12px 14px; border-radius: 26px; display: grid; gap: 14px; color: #fff; text-align: left;
@@ -335,15 +344,16 @@ body[data-mood='noon'] .computer {
 }
 .bento-metrics b { font-size: 16px; font-weight: 700; color: #fff; }
 .bento-metrics span { font-size: 11px; color: rgba(255, 255, 255, 0.62); }
-.bento-profile__foot { display: flex; gap: 10px; }
+.bento-profile__foot { display: flex; flex-wrap: wrap; gap: 8px; }
 .bento-cta {
-  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 10px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
+  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 700; white-space: nowrap;
   background: #f5f2ec; color: #16171c; transition: transform .2s var(--ease), background .2s;
 }
 .bento-cta:hover { background: #fff; transform: translateY(-1px); }
 .bento-ghost {
-  padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  flex: 0 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 10px 15px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap;
   background: rgba(255, 255, 255, 0.09); color: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.12); transition: background .2s;
 }
@@ -620,6 +630,7 @@ body[data-mood='noon'] .computer {
   .bento, .bento-mini-row { grid-template-columns: 1fr; gap: 11px; }
   .bento-card { padding: 15px 16px; border-radius: 20px; }
   .bento-card--profile h2 { font-size: 19px; }
+  .bento-cta, .bento-ghost { padding: 9px 12px; font-size: 12.5px; }
 
   .os-dock {
     bottom: 10px; gap: 7px; padding: 6px 11px; border-radius: 20px;

@@ -70,9 +70,12 @@ const APPS = {
 const hasContact = Boolean(contact.emails.length || contact.wechat || contact.socials.length);
 const ORDER = Object.keys(APPS).filter((id) => id !== 'contact' || hasContact);
 
-// ---------- 外部主屏（方案 A：默认收起的极简灵动胶囊，把大视野留给 3D 卧室） ----------
+// ---------- 外部主屏（方案 A：默认收起的极简灵动胶囊 + 一键返回作品集首页，把大视野留给 3D 卧室） ----------
 $('#home').innerHTML = `
-  <div class="homedate" id="homedate">${formatDateTime().dateStr}</div>
+  <div class="home__toprow">
+    <a class="home__back glass" href="./" title="返回图文作品集首页">← 作品集</a>
+    <div class="homedate" id="homedate">${formatDateTime().dateStr}</div>
+  </div>
   <section class="widget glass is-collapsed" id="intro-widget">
     <div class="widget__bar">
       <div class="avatar">${esc(identity.name[0])}</div>
@@ -95,6 +98,7 @@ $('#home').innerHTML = `
     <div class="widget__extra" id="widget-extra" hidden>
       <div class="widget__meta-row">
         <span class="live"><i></i>${esc(identity.status)}</span>
+        <a class="widget__link" href="./">图文作品集 ↗</a>
       </div>
       <h2>${esc(identity.headline)}</h2>
       <div class="widget__metrics">${identity.metrics.map((m) => `<div><b>${esc(m.value)}</b><span>${esc(m.label)}</span></div>`).join('')}</div>
@@ -133,6 +137,7 @@ $('#os-home').innerHTML = `
       <div class="bento-profile__foot">
         <button class="bento-cta" type="button" data-open-app="about">关于我 <span>→</span></button>
         <button class="bento-ghost" type="button" data-open-app="experience">实践记录</button>
+        <a class="bento-ghost" href="./">精选项目 ↗</a>
       </div>
     </article>
 
@@ -283,8 +288,9 @@ function caseSections(detail) {
 function projectDetail(p) {
   return [
     wrap(
-      `<div class="card card--hero"><span class="eyebrow">${esc(p.category)} · ${esc(p.period)}</span><h3 class="card__headline">${esc(p.title)}</h3><p class="lead">${esc(p.subtitle)}</p>${kpiRow(p.metrics)}</div>`
+      `<div class="card card--hero"><span class="eyebrow">${esc(p.category)} · ${esc(p.period)}</span><h3 class="card__headline">${esc(p.title)}</h3><p class="lead">${esc(p.subtitle)}</p>${kpiRow(p.metrics)}${['catpal', 'ecom-after-sales', 'enterprise-office'].includes(p.id) ? `<div class="btns"><a class="btn btn--primary" href="./#/${esc(p.id)}">查看图文案例 →</a></div>` : ''}</div>`
     ),
+
     ...caseSections(p.detail),
     wrap(card('技术栈与模块', chips(p.stack))),
   ];
