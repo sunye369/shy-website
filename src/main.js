@@ -201,7 +201,13 @@ if (osDockEl) {
 }
 
 const dockItems = [
-  ...contact.emails.map(({ label, address }) => ({ k: 'mail', label, href: `mailto:${address}` })),
+  ...(contact.emails.length
+    ? [
+        contact.emails.length === 1
+          ? { k: 'mail', label: contact.emails[0].label || '邮件', href: `mailto:${contact.emails[0].address}` }
+          : { k: 'mail', label: '联系我', openApp: 'contact' },
+      ]
+    : []),
   ...contact.socials.map((s) => ({
     k: s.label.toLowerCase().includes('github') ? 'github' : s.label.includes('即刻') ? 'jike' : 'linkedin',
     label: s.label,
@@ -211,9 +217,10 @@ const dockItems = [
 const dockEl = $('#dock');
 dockEl.hidden = dockItems.length === 0;
 dockEl.innerHTML = dockItems
-  .map(
-    (d) =>
-      `<a class="dockicon" href="${esc(d.href)}" ${d.href.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''} aria-label="${esc(d.label)}">${icon(d.k)}<span>${esc(d.label)}</span></a>`
+  .map((d) =>
+    d.openApp
+      ? `<button class="dockicon" type="button" data-enter-app="${esc(d.openApp)}" aria-label="${esc(d.label)}">${icon(d.k)}<span>${esc(d.label)}</span></button>`
+      : `<a class="dockicon" href="${esc(d.href)}" ${d.href.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''} aria-label="${esc(d.label)}">${icon(d.k)}<span>${esc(d.label)}</span></a>`
   )
   .join('');
 
@@ -248,10 +255,17 @@ function aboutPage() {
     wrap(
       `<div class="hero-card"><div class="avatar big">${esc(identity.name[0])}</div><h2>${esc(identity.name)}</h2><p class="hero-card__role">${esc(identity.role)}</p><span class="pill"><i></i>${esc(identity.status)}</span></div>`
     ),
-    wrap(`<p class="big">${esc(identity.headline)}</p><p class="body">${esc(identity.subheadline)}</p>`),
+    wrap(
+      `<div class="card card--hero"><h3 class="card__headline">${esc(identity.headline)}</h3><p class="body">${esc(identity.subheadline)}</p></div>`
+    ),
     wrap(kpiRow(identity.metrics)),
     ...identity.introduction.map(({ title, content }) => wrap(card(title, `<p>${esc(content)}</p>`))),
-    wrap(`<div class="btns"><button class="btn btn--primary" type="button" data-open-app="projects">查看作品集</button><button class="btn" type="button" data-open-app="experience">查看实践记录</button></div>`),
+    wrap(
+      card(
+        '快速浏览',
+        `<div class="btns"><button class="btn btn--primary" type="button" data-open-app="projects">查看作品集</button><button class="btn" type="button" data-open-app="experience">查看实践记录</button></div>`
+      )
+    ),
   ];
 }
 
@@ -259,7 +273,7 @@ function caseSections(detail) {
   return [
     wrap(card('场景', `<p>${esc(detail.background)}</p>`)),
     wrap(card('我的角色', `<p>${esc(detail.role)}</p>`)),
-    wrap(card('体验流程', ul(detail.walkthrough))),
+    ...(detail.walkthrough?.length ? [wrap(card('体验流程', ul(detail.walkthrough)))] : []),
     wrap(card('方案与取舍', ul(detail.architecture))),
     wrap(card('一次具体迭代', `<p>${esc(detail.iteration)}</p>`)),
     wrap(card('验证结果', ul(detail.results))),
@@ -268,9 +282,11 @@ function caseSections(detail) {
 
 function projectDetail(p) {
   return [
-    wrap(`<span class="eyebrow">${esc(p.category)} · ${esc(p.period)}</span><p class="lead">${esc(p.subtitle)}</p>${kpiRow(p.metrics)}`),
+    wrap(
+      `<div class="card card--hero"><span class="eyebrow">${esc(p.category)} · ${esc(p.period)}</span><h3 class="card__headline">${esc(p.title)}</h3><p class="lead">${esc(p.subtitle)}</p>${kpiRow(p.metrics)}</div>`
+    ),
     ...caseSections(p.detail),
-    wrap(chips(p.stack)),
+    wrap(card('技术栈与模块', chips(p.stack))),
   ];
 }
 function projectsPage() {
@@ -288,18 +304,20 @@ function projectsPage() {
 
 function capsPage() {
   return [
-    wrap(`<p class="body">从任务拆解、权限边界、异常验收到原型走查，每项都有做过的项目和复查方法。</p>`),
+    wrap(card('方法论概览', `<p>从任务拆解、权限边界、异常验收到原型走查，每项都有做过的项目和复查方法。</p>`)),
     list(
       capabilities,
       (c, i) =>
         `<span class="ico" style="background:${capColors[i % 4]}">${i + 1}</span><span class="lrow__t"><b>${esc(c.title)}</b><small>${esc(c.summary)}</small></span>`,
       (c) =>
         push(c.title, [
-          wrap(`<span class="eyebrow">${esc(c.tag)}</span><p class="lead">${esc(c.summary)}</p>`),
+          wrap(
+            `<div class="card card--hero"><span class="eyebrow">${esc(c.tag)}</span><h3 class="card__headline">${esc(c.title)}</h3><p class="lead">${esc(c.summary)}</p></div>`
+          ),
           wrap(card('具体做法', ul(c.highlights))),
-          wrap(card('怎么验收', `<p>${esc(c.check)}</p>`)),
-          wrap(chips(c.tools)),
-          relatedProjects(c.projectIds),
+          ...(c.check ? [wrap(card('怎么验收', `<p>${esc(c.check)}</p>`))] : []),
+          wrap(card('方法与工具', chips(c.tools))),
+          ...(c.projectIds?.length ? [relatedProjects(c.projectIds)] : []),
         ])
     ),
   ];
@@ -312,10 +330,12 @@ function expPage() {
       (e) => `<span class="lrow__t"><b>${esc(e.company)}</b><small>${esc(e.title)} · ${esc(e.period)}</small></span>`,
       (e) =>
         push(e.company, [
-          wrap(`<span class="eyebrow">${esc(e.period)}</span><p class="lead">${esc(e.title)}</p>${card('', `<p>${esc(e.summary)}</p>`)}`),
-          ...(e.detail ? caseSections(e.detail) : [wrap(card('走查与验收', ul(e.highlights)))]),
-          wrap(chips(e.tags)),
-          ...(e.projectIds ? [relatedProjects(e.projectIds)] : []),
+          wrap(
+            `<div class="card card--hero"><span class="eyebrow">${esc(e.period)}</span><h3 class="card__headline">${esc(e.title)}</h3><p class="lead">${esc(e.summary)}</p></div>`
+          ),
+          ...(e.detail ? caseSections(e.detail) : e.highlights?.length ? [wrap(card('走查与验收', ul(e.highlights)))] : []),
+          wrap(card('相关标签', chips(e.tags))),
+          ...(e.projectIds?.length ? [relatedProjects(e.projectIds)] : []),
         ])
     ),
   ];
@@ -323,9 +343,10 @@ function expPage() {
 
 function openArticle(a) {
   push(a.title, [
-    wrap(`<span class="eyebrow">${esc(a.tag)} · ${esc(a.readTime)}</span><p class="lead">${esc(a.excerpt)}</p>`),
-    wrap(paragraphs(a.content)),
-    relatedProjects(a.projectIds),
+    wrap(
+      `<article class="card card--article"><span class="eyebrow">${esc(a.tag)} · ${esc(a.readTime)}</span><h2 class="art-title">${esc(a.title)}</h2><p class="lead">${esc(a.excerpt)}</p><div class="art-body">${paragraphs(a.content)}</div></article>`
+    ),
+    ...(a.projectIds?.length ? [relatedProjects(a.projectIds)] : []),
   ]);
 }
 
@@ -343,7 +364,7 @@ function contactPage() {
   const g = h('<div class="stack"></div>');
   const wechat = esc(contact.wechat);
   g.innerHTML = `
-    <p class="body">${esc(contact.availability)}</p>
+    <div class="card"><h4>当前状态</h4><p>${esc(contact.availability)}</p></div>
     ${contact.emails.map(({ label, address }) => `
       <div class="card">
         <h3>${esc(label)}</h3>
@@ -370,10 +391,15 @@ let stack = [];
 let scene = null;
 const EASE = 'cubic-bezier(.2,.85,.2,1)';
 
-function makePage(title, nodes) {
-  const p = h(`<div class="page"><div class="page__scroll"><h1 class="large">${esc(title)}</h1><div class="page__c"></div></div></div>`);
+function makePage(title, nodes, sub = '') {
+  const listNodes = [].concat(nodes);
+  const firstHasHero = listNodes[0]?.querySelector?.('.hero-card, .card--hero, .card--article');
+  const headHtml = firstHasHero
+    ? ''
+    : `<div class="page-head-card"><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div>`;
+  const p = h(`<div class="page"><div class="page__scroll">${headHtml}<div class="page__c"></div></div></div>`);
   const c = $('.page__c', p);
-  [].concat(nodes).forEach((n) => c.append(n));
+  listNodes.forEach((n) => c.append(n));
   $('.page__scroll', p).addEventListener('scroll', syncNav, { passive: true });
   p._title = title;
   return p;
@@ -442,7 +468,7 @@ function openAppInComputer(id, animate = true) {
         <button class="nav__back" type="button" aria-label="返回">‹ <span>桌面</span></button>
       </div>
       <b class="nav__title">${esc(app.title)}</b>
-      <button class="nav__desk" type="button" data-exit-computer>返回办公桌</button>
+      <button class="nav__desk" type="button" data-close-window>桌面</button>
     </div>
     <div class="app__body">
       <aside class="app__sidebar" aria-label="栏目导航">
@@ -460,13 +486,13 @@ function openAppInComputer(id, animate = true) {
   appEl.hidden = false;
   osHomeEl.classList.add('is-behind');
   stack = [];
-  const root = makePage(app.title, app.root());
+  const root = makePage(app.title, app.root(), app.sub);
   $('.pages', appEl).append(root);
   stack.push(root);
   syncNav();
   syncOsDock();
   $('.nav__back', appEl).addEventListener('click', back);
-  $('[data-close-window]', appEl)?.addEventListener('click', closeAppToOsHome);
+  appEl.querySelectorAll('[data-close-window]').forEach((el) => el.addEventListener('click', closeAppToOsHome));
 
   if (animate && !wasOpen) {
     appEl.animate(
@@ -512,6 +538,7 @@ function enterComputer(initialAppId = null, customSfx = null) {
 
   const showOs = () => {
     inComputer = true;
+    syncThemeColor();
     isTransitioning = false;
     computerEl.hidden = false;
     if (initialAppId && APPS[initialAppId]) {
@@ -563,6 +590,7 @@ function exitComputer() {
     currentApp = null;
     stack = [];
     document.body.classList.remove('in-computer');
+    syncThemeColor();
     if (scene?.zoomOut) {
       scene.zoomOut(() => {
         isTransitioning = false;
@@ -755,13 +783,23 @@ const say = (m) => {
 
 // ---------- 氛围切换（清晨 / 正午 / 落日 / 深夜）与卧室主灯 ----------
 const MOOD_LABELS = { morning: '清晨暖阳', noon: '明媚正午', sunset: '落日橘光', night: '深夜微光' };
+const MOOD_THEME_COLORS = { morning: '#58a6ff', noon: '#3b9eff', sunset: '#4b4b7c', night: '#101638' };
 const mainLightBtn = $('#main-light-btn');
+const themeMetaEl = $('#theme-color-meta');
+
+function syncThemeColor() {
+  const mood = document.body.dataset.mood || 'sunset';
+  const color = inComputer ? '#161822' : MOOD_THEME_COLORS[mood] || '#232033';
+  if (themeMetaEl) themeMetaEl.setAttribute('content', color);
+  document.documentElement.style.backgroundColor = color;
+}
 
 function syncMoodUI(mood, notify = false) {
   document.body.dataset.mood = mood;
   document.querySelectorAll('.mood-btn[data-mood]').forEach((btn) => {
     btn.classList.toggle('is-active', btn.dataset.mood === mood);
   });
+  syncThemeColor();
   if (notify) say(`已切换卧室氛围：${MOOD_LABELS[mood] || mood}`);
 }
 
@@ -850,6 +888,8 @@ document.addEventListener('click', (e) => {
     syncMoodUI(mood, true);
     return;
   }
+  const enterAppBtn = e.target.closest('[data-enter-app]');
+  if (enterAppBtn) return enterComputer(enterAppBtn.dataset.enterApp);
   if (e.target.closest('[data-enter-computer]')) return enterComputer(null);
   if (e.target.closest('[data-exit-computer]')) return exitComputer();
   const openProj = e.target.closest('[data-open-project]');

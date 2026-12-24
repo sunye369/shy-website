@@ -4104,10 +4104,26 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
   let isZoomedIn = false;
   let baseFov = 52;
   let targetFov = 52;
+  let hasUserZoomed = false;
+
+  function syncDefaultCameraByAspect(aspect) {
+    if (aspect < 0.85) {
+      // 手机竖屏：默认微转向书桌中心，一打开即完整呈现 Studio Display 工作台与温馨卧室
+      defaultTarget.set(0.92, 1.74, -0.55);
+      defaultCamPos.set(1.55, 2.02, 2.15);
+    } else {
+      defaultTarget.set(0.25, 1.78, 0.15);
+      defaultCamPos.set(1.85, 2.02, 1.95);
+    }
+  }
 
   function applyViewportCamera(w, h, useOffset = !isZoomedIn) {
     camera.aspect = w / h;
+    const prevBase = baseFov;
     baseFov = camera.aspect < 0.72 ? 64 : camera.aspect < 1.0 ? 58 : camera.aspect < 1.3 ? 54 : 52;
+    if (!hasUserZoomed || prevBase !== baseFov) {
+      targetFov = baseFov;
+    }
     if (useOffset) {
       targetFov = THREE.MathUtils.clamp(targetFov, 26, 66);
       camera.fov = targetFov;
@@ -4124,11 +4140,13 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
     (ev) => {
       if (isZoomedIn || camAnim) return;
       ev.preventDefault();
+      hasUserZoomed = true;
       targetFov = THREE.MathUtils.clamp(targetFov + Math.sign(ev.deltaY) * 3.2, 26, 66);
     },
     { passive: false }
   );
 
+  let didInitAspectCam = false;
   function resize() {
     const w = container.clientWidth;
     const h = container.clientHeight;
@@ -4136,6 +4154,13 @@ export function createDeskScene({ canvas, container, onPick, onHover, onMoodChan
     renderer.setSize(w, h, false);
     composer.setSize(w, h);
     bloomPass.resolution.set(w, h);
+    syncDefaultCameraByAspect(w / h);
+    if (!didInitAspectCam && !isZoomedIn && !camAnim) {
+      didInitAspectCam = true;
+      camera.position.copy(defaultCamPos);
+      controls.target.copy(defaultTarget);
+      controls.update();
+    }
     applyViewportCamera(w, h);
   }
   new ResizeObserver(resize).observe(container);
