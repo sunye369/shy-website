@@ -286,9 +286,10 @@ function caseSections(detail) {
 }
 
 function projectDetail(p) {
+  const demoRoute = { catpal: 'catpal', 'ecom-after-sales': 'ecommerce', 'enterprise-office': 'office' }[p.id];
   return [
     wrap(
-      `<div class="card card--hero"><span class="eyebrow">${esc(p.category)} · ${esc(p.period)}</span><h3 class="card__headline">${esc(p.title)}</h3><p class="lead">${esc(p.subtitle)}</p>${kpiRow(p.metrics)}${['catpal', 'ecom-after-sales', 'enterprise-office'].includes(p.id) ? `<div class="btns"><a class="btn btn--primary" href="./#/${esc(p.id)}">查看图文案例 →</a></div>` : ''}</div>`
+      `<div class="card card--hero"><span class="eyebrow">${esc(p.category)} · ${esc(p.period)}</span><h3 class="card__headline">${esc(p.title)}</h3><p class="lead">${esc(p.subtitle)}</p>${kpiRow(p.metrics)}${demoRoute ? `<div class="btns"><a class="btn btn--primary" href="/demo/${demoRoute}">在线体验 ↗</a><a class="btn" href="/#/${esc(p.id)}">查看图文案例 →</a></div>` : ''}</div>`
     ),
 
     ...caseSections(p.detail),
